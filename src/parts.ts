@@ -7,6 +7,7 @@
 // must not depend on `studio/`. Pure: three.js geometry, no React, no DOM.
 import type * as THREE from "three";
 import { ribGeometry, komaGeometry, standGeometry, boardGeometry, ringGeometry } from "./geometry.ts";
+import type { Pt } from "./bed.ts";
 import type { Design } from "./types.ts";
 
 export type PartKey = "rib" | "koma" | "stand" | "board" | "ringBot" | "ringTop";
@@ -40,3 +41,10 @@ export function printParts(p: Design, ribs: readonly number[]): PrintPart[] {
 
 /** 0, 1, … n-1 — the rib indices of a kit that prints `n`. */
 export const ribRange = (n: number): number[] => Array.from({ length: n }, (_, k) => k);
+
+/** A part's footprint in its own XY plane — the bed plane it prints on — for `fitOnBed`. */
+export function footprint(geo: THREE.BufferGeometry): Pt[] {
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox!;
+  return [[min.x, min.y], [max.x, min.y], [max.x, max.y], [min.x, max.y]];
+}

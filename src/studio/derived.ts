@@ -17,8 +17,8 @@ import {
 } from "../geometry.ts";
 import { paperFit } from "../papercraft.ts";
 import { BUILD_ROUTES, templateOverflow } from "../buildRoute.ts";
-import { fitOnBed } from "../bed.ts";
-import { printParts, type PartKey } from "../parts.ts";
+import { fitOnBed, type Pt } from "../bed.ts";
+import { printParts, footprint, type PartKey } from "../parts.ts";
 import { LIMITS } from "../config.ts";
 import type { T } from "../i18n.ts";
 import type { Design, Route } from "../types.ts";
@@ -39,12 +39,13 @@ const moldOf = (p: Design, route: Route, matT: number) => BUILD_ROUTES[route].mo
 // along width", which broke on non-square (W≠D) beds: the fit test can then use a 90° turn or a
 // diagonal tilt, per part. One rib stands for all of them.
 const bedFitOf = (p: Design) => printParts(p, [0]).map((x) => {
-  x.geo.computeBoundingBox();
-  const b = x.geo.boundingBox!;
-  return { key: x.key, label: x.label, dim: [b.max.x - b.min.x, b.max.y - b.min.y] as [number, number] };
+  const pts = footprint(x.geo), b = x.geo.boundingBox!;
+  return { key: x.key, label: x.label, pts, dim: [b.max.x - b.min.x, b.max.y - b.min.y] as [number, number] };
 });
 type BedFit = ReturnType<typeof bedFitOf>;
 const dimOf = (bedFit: BedFit, key: PartKey) => bedFit.find((x) => x.key === key)!.dim;
+
+const rect = (w: number, d: number): Pt[] => [[0, 0], [w, 0], [w, d], [0, d]];
 
 // Tallest body at which BOTH length-driven parts still fit (usually the rib: wider than the base,
 // so it hits the diagonal limit sooner). Widths don't depend on height, so heights are tested
@@ -57,7 +58,7 @@ function heightLimitOf(p: Design, bedFit: BedFit, bedW: number, bedD: number) {
   // "→ reduce to 60mm" for a ⌀1.1m design.)
   let limit = 0;
   for (let h = LIMITS.height[0]; h <= LIMITS.height[1]; h++) {
-    if (!fitOnBed([ribW, h + 2 * p.tabLen], bedW, bedD).fits || !fitOnBed([baseW, h + baseConst], bedW, bedD).fits) break;
+    if (!fitOnBed(rect(ribW, h + 2 * p.tabLen), bedW, bedD).fits || !fitOnBed(rect(baseW, h + baseConst), bedW, bedD).fits) break;
     limit = h;
   }
   return limit;
@@ -135,15 +136,15 @@ function assemble(p: Design, m: Machine, h: Heavy) {
   // One line per name: the two rings are one 「開口リング」, quoted at the larger overhang.
   const over = new Map<string, number>();
   const fixedOver = new Set<string>();   // overflowing parts a lower body does not shorten
-  for (const x of bedFit) if (!fitOnBed(x.dim, bedW, bedD).fits) {
+  for (const x of bedFit) if (!fitOnBed(x.pts, bedW, bedD).fits) {
     over.set(x.label, Math.max(over.get(x.label) ?? 0, ...x.dim));
     if (x.key !== "rib" && x.key !== "board") fixedOver.add(t(x.label));
   }
   const overParts = [...over].map(([name, n]) => t("{name} {n}mm", { name: t(name), n: Math.round(n) }));
-  const rib = dimOf(bedFit, "rib"), base = dimOf(bedFit, "board");
-  const ribFits = fitOnBed(rib, bedW, bedD).fits;
-  const ribLen = Math.round(Math.max(...rib));   // rib overall length, for the summary
-  const ribBaseOver = !ribFits || !fitOnBed(base, bedW, bedD).fits;
+  const fitsBed = (key: PartKey) => fitOnBed(bedFit.find((x) => x.key === key)!.pts, bedW, bedD).fits;
+  const ribFits = fitsBed("rib");
+  const ribLen = Math.round(Math.max(...dimOf(bedFit, "rib")));   // rib overall length, for the summary
+  const ribBaseOver = !ribFits || !fitsBed("board");
   // Board left where a rib passes the narrower mouth — cardboard only: on the 3D route the hub is not
   // sized from the material and this never binds.
   const mouthBand = BUILD_ROUTES[route].printed ? null : ribMouthBand(moldSrc);
