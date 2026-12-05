@@ -17,7 +17,7 @@ import type { Design, Route } from "../types.ts";
 
 // File name per non-rib part. Keyed by `PartKey`, so a part added to `printParts` fails the build
 // here until it has a file. Koma and post are printed twice — the name says so.
-const FILE: Record<Exclude<PartKey, "rib">, string> = {
+export const STL_FILE: Record<Exclude<PartKey, "rib">, string> = {
   koma: "tomoshibi_koma_print2.stl",
   stand: "tomoshibi_stand_column_print2.stl",
   board: "tomoshibi_stand_base.stl",
@@ -40,7 +40,7 @@ function stlFiles(p: Design, nRibs: number): Files {
   const add = (name: string, geos: THREE.BufferGeometry[]) => { files[name] = new Uint8Array(buildSTL(geos)); };
   if (p.spiral) for (const r of ribs) add(`tomoshibi_rib_${String(r.k + 1).padStart(2, "0")}.stl`, [r.geo]);
   else add(`tomoshibi_ribs_x${nRibs}.stl`, ribs.map((r) => r.geo));
-  for (const x of parts) if (x.key !== "rib") add(FILE[x.key], [x.geo]);
+  for (const x of parts) if (x.key !== "rib") add(STL_FILE[x.key], [x.geo]);
   return files;
 }
 

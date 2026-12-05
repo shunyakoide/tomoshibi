@@ -100,8 +100,9 @@ export function useFigures(p: Design, m: Machine) {
   // Washi panel figures for the readout. A 0.5mm meridian sweep, so memoized (dragging re-renders
   // constantly).
   // `moldSrc`, NOT `p`: the panel the readout describes has to be the panel the PDF cuts, which the
-  // kit builds from the same `BuildRoute.mold`. Reading `p` here made the two disagree the moment `maxBoards` clamped the count — at matT 8 the screen said 80x223 x8 while the file in
-  // the ZIP was 124x223 x5, understating the width by 55%.
+  // kit builds from the same `BuildRoute.mold`. Reading `p` here made the two disagree the moment
+  // `maxBoards` clamped the count — at matT 8 the screen said 80x223 x8 while the file in the ZIP
+  // was 124x223 x5, understating the width by 55%.
   const washiG = useMemo(() => washiGore(moldSrc, washiOpts), [moldSrc, washiOpts]);
   // Whether this opening has room for the sockets at all — asked apart from the checkbox, so the
   // panel can say "they will not fit here" without saying it to someone who turned them off. The

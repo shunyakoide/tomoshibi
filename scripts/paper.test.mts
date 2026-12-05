@@ -21,9 +21,9 @@ import { strWidth, winAnsi } from "../src/io/pdf.ts";
 import { makeT } from "../src/i18n.ts";
 import { komaR, tabDented, innerRi, maxBoards, notchR, notchWidth, ribInnerX, ribMouthBand, ribOutline2D, ribPullFit, outerR, fukuroRange, grooveList, openingR, ringGeometry, ringLegs, wireRing2D, WASHI_SIDE, WASHI_END } from "../src/geometry.ts";
 import { PRESETS, DEFAULTS, LIMITS, WASHI_PDF } from "../src/config.ts";
-import { KITS } from "../src/studio/kit.ts";
+import { KITS, STL_FILE } from "../src/studio/kit.ts";
 import { FRESH, type SavedState } from "../src/studio/persist.ts";
-import { printedRibs } from "../src/parts.ts";
+import { printedRibs, printParts } from "../src/parts.ts";
 import type { Design } from "../src/types.ts";
 
 let fail = 0;
@@ -840,6 +840,17 @@ let nk = 0;
       const names = Object.keys(kit.files(s, printedRibs(s.p, s.printRibs), ja));
       for (const f of names) if (!kit.list.some((r) => glob(r.name).test(f))) bad(`kit ${route}/${tag}: ${f} is in the ZIP but not in the list`);
       for (const r of kit.list) if (!names.some((f) => glob(r.name).test(f))) bad(`kit ${route}/${tag}: the list names ${r.name}, which the ZIP does not hold`);
+      // A listed `*` would hide a part dropped from the ZIP, so the STLs are named in full: one per
+      // printed part, and the ribs one file each when spiral, else one file.
+      if (route === "stl") {
+        const n = printedRibs(s.p, s.printRibs);
+        const want = [
+          ...(s.p.spiral ? Array.from({ length: n }, (_, k) => `tomoshibi_rib_${String(k + 1).padStart(2, "0")}.stl`) : [`tomoshibi_ribs_x${n}.stl`]),
+          ...printParts(s.p, [0]).flatMap((x) => (x.key === "rib" ? [] : [STL_FILE[x.key]])),
+        ];
+        const stls = names.filter((f) => f.endsWith(".stl"));
+        if (stls.join() !== want.join()) bad(`kit stl/${tag}: STLs ${stls.join(", ")} != ${want.join(", ")}`);
+      }
       nk++;
     }
   // The washi PDF inside the cardboard ZIP is cut for `paperP`'s clamped rib count, not the editor's.
