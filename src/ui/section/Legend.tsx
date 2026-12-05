@@ -5,14 +5,14 @@
  * which reads as a bug unless it is said out loud.
  */
 import React, { useState } from "react";
-import { FS, useT } from "../theme.ts";
+import { useT } from "../theme.ts";
 import { C } from "./palette.ts";
 import type { EditMode } from "../pointEdit.ts";
 
 // One canvas mark at legend size (18×18 box, centred on 9,9).
 function Glyph({ kind, accent }: { kind: GlyphKind; accent: string }) {
   return (
-    <svg viewBox="0 0 18 18" width="18" height="18" style={{ display: "block", flex: "none" }}>
+    <svg viewBox="0 0 18 18" width="18" height="18" className="block flex-none">
       {kind === "pt" && ( // control point ◇
         <rect x="4" y="4" width="10" height="10" rx="2" transform="rotate(45 9 9)"
           fill={accent} stroke={accent} strokeWidth="2" />
@@ -81,46 +81,40 @@ export default function Legend({ accent, editMode, compact }: {
   // open, at the bottom-left, clear of the openings and the neck it explains.
   const [open, setOpen] = useState(false);
   const shown = !compact || open;
-  const pos: React.CSSProperties = compact
-    ? { bottom: 10, left: 10, maxWidth: "calc(100% - 20px)" }
-    : { top: 62, right: 16, maxWidth: 300 };
+  const pos = compact
+    ? "bottom-10 left-10 max-w-[calc(100%-20px)] pointer-events-auto"
+    : "top-62 right-16 max-w-300 pointer-events-none";
 
   return (
     // stopPropagation on the WRAPPER, not only on the pill: in compact the whole panel takes pointer
     // events, and the rows grid sits outside the button, so a thumb landing on the legend's text
     // reached the pane's own pointerdown and cleared the selected ◇ — with the legend parked bottom-
     // left over the drawing, exactly where a thumb rests.
-    <div className="rounded-lg" onPointerDown={(e) => { if (compact) e.stopPropagation(); }} style={{
-      position: "absolute", pointerEvents: compact ? "auto" : "none", ...pos,
-      fontFamily: "'IBM Plex Sans JP',sans-serif",
-      background: "rgba(255,253,248,0.82)", border: `1px solid ${C.faint}`,
-      padding: shown ? "9px 12px 10px" : 0, backdropFilter: "blur(2px)",
-    }}>
+    <div onPointerDown={(e) => { if (compact) e.stopPropagation(); }}
+      className={`absolute ${pos} rounded-lg font-sans bg-glass border border-faintest backdrop-blur-[2px] `
+        + (shown ? "pt-9 px-12 pb-10" : "p-0")}>
       {compact ? (
         // The pill and the card's heading are one element, so the title does not move when it opens.
         // The wrapper stops the pointerdown for the whole panel, this button included.
-        <button onClick={() => setOpen((v) => !v)}
-          aria-expanded={open} style={{
-            display: "flex", alignItems: "center", gap: 7, minHeight: 34, padding: shown ? "0 0 6px" : "0 12px",
-            background: "transparent", border: "none", cursor: "pointer",
-            fontFamily: "inherit", fontSize: FS.xs, fontWeight: 700, letterSpacing: "0.06em", color: C.label,
-          }}>
+        <button onClick={() => setOpen((v) => !v)} aria-expanded={open}
+          className={"flex items-center gap-7 min-h-34 bg-transparent border-none cursor-pointer font-sans "
+            + "text-xs font-bold tracking-md text-fine " + (shown ? "pt-0 px-0 pb-6" : "py-0 px-12")}>
           <Glyph kind="pt" accent={accent} />
           {t(g.title)}
-          <span aria-hidden="true" style={{ color: C.faint }}>{open ? "▾" : "▸"}</span>
+          <span aria-hidden="true" className="text-faintest">{open ? "▾" : "▸"}</span>
         </button>
       ) : (
-        <div style={{ fontSize: FS.xs, fontWeight: 700, letterSpacing: "0.06em", color: C.label, marginBottom: 6 }}>
+        <div className="mb-6 text-xs font-bold tracking-md text-fine">
           {t(g.title)}
         </div>
       )}
       {shown && (
-      <div style={{ display: "grid", gridTemplateColumns: "18px auto 1fr", columnGap: 8, rowGap: 5, alignItems: "center" }}>
+      <div className="grid grid-cols-[18px_auto_1fr] gap-x-8 gap-y-5 items-center">
         {rows.map(([kind, verb, desc]) => (
           <React.Fragment key={kind + verb}>
             <Glyph kind={kind} accent={accent} />
-            <span style={{ fontSize: FS.xs, fontWeight: 600, color: C.label, whiteSpace: "nowrap" }}>{t(verb)}</span>
-            <span style={{ fontSize: FS.sm, color: C.value, lineHeight: 1.35 }}>{t(desc)}</span>
+            <span className="text-xs font-semibold text-fine whitespace-nowrap">{t(verb)}</span>
+            <span className="text-sm text-text leading-xs">{t(desc)}</span>
           </React.Fragment>
         ))}
       </div>
