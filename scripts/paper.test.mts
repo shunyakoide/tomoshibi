@@ -20,7 +20,10 @@ import { paperPagesSVG, washiPagesSVG, paperPDF, paperParts, paperFit, paperP, w
 import { strWidth, winAnsi } from "../src/io/pdf.ts";
 import { makeT } from "../src/i18n.ts";
 import { komaR, tabDented, innerRi, maxBoards, notchR, notchWidth, ribInnerX, ribMouthBand, ribOutline2D, ribPullFit, outerR, fukuroRange, grooveList, openingR, ringGeometry, ringLegs, wireRing2D, WASHI_SIDE, WASHI_END } from "../src/geometry.ts";
-import { PRESETS, DEFAULTS, LIMITS } from "../src/config.ts";
+import { PRESETS, DEFAULTS, LIMITS, WASHI_PDF } from "../src/config.ts";
+import { KITS, STL_FILE } from "../src/studio/kit.ts";
+import { FRESH, type SavedState } from "../src/studio/persist.ts";
+import { printedRibs, printParts } from "../src/parts.ts";
 import type { Design } from "../src/types.ts";
 
 let fail = 0;
@@ -814,9 +817,54 @@ if (tightest) {
     if (new Set(list).size !== list.length) bad(`preview: the ${doc} document repeats an id among its own sheets`);
 }
 
+// ---- 12. The download list names exactly what the ZIP holds ----
+// The panel lists a kit's files under its download button from the same table the ZIP is built
+// from (`KITS`). Every built file has to match a listed name (`*` groups files), and every listed
+// name has to match a built file. Asked of a spiral kit too, whose ribs are one file each, and of a
+// cardboard design whose rib count is clamped, where the washi panel has to be cut for the clamped
+// mold rather than the design on screen.
+let nk = 0;
+{
+  const glob = (name: string) => new RegExp(`^${name.split("*").map((x) => x.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`);
+  const base = { ...FRESH, p: { ...FRESH.p, boards: 16 } };
+  const designs: [string, SavedState][] = [
+    ["default", FRESH],
+    ["spiral", { ...FRESH, p: { ...FRESH.p, spiral: true } }],
+    ["clamped", { ...base, matT: 10 }],
+  ];
+  if (!paperFit(designs[2][1].p, 10).clamped) bad(`kit: the "clamped" design is not clamped — this section stopped asking about the washi mold`);
+  for (const [tag, s0] of designs)
+    for (const route of ["stl", "paper"] as const) {
+      const s = { ...s0, route };
+      const kit = KITS[route];
+      const names = Object.keys(kit.files(s, printedRibs(s.p, s.printRibs), ja));
+      for (const f of names) if (!kit.list.some((r) => glob(r.name).test(f))) bad(`kit ${route}/${tag}: ${f} is in the ZIP but not in the list`);
+      for (const r of kit.list) if (!names.some((f) => glob(r.name).test(f))) bad(`kit ${route}/${tag}: the list names ${r.name}, which the ZIP does not hold`);
+      // A listed `*` would hide a part dropped from the ZIP, so the STLs are named in full: one per
+      // printed part, and the ribs one file each when spiral, else one file.
+      if (route === "stl") {
+        const n = printedRibs(s.p, s.printRibs);
+        const want = [
+          ...(s.p.spiral ? Array.from({ length: n }, (_, k) => `tomoshibi_rib_${String(k + 1).padStart(2, "0")}.stl`) : [`tomoshibi_ribs_x${n}.stl`]),
+          ...printParts(s.p, [0]).flatMap((x) => (x.key === "rib" ? [] : [STL_FILE[x.key]])),
+        ];
+        const stls = names.filter((f) => f.endsWith(".stl"));
+        if (stls.join() !== want.join()) bad(`kit stl/${tag}: STLs ${stls.join(", ")} != ${want.join(", ")}`);
+      }
+      nk++;
+    }
+  // The washi PDF inside the cardboard ZIP is cut for `paperP`'s clamped rib count, not the editor's.
+  const s = { ...designs[2][1], route: "paper" as const };
+  const got = KITS.paper.files(s, 0, ja)[WASHI_PDF];
+  const want = washiPDF(paperP(s.p, s.matT), { side: s.washiSide, end: s.washiEnd }, undefined, ja);
+  if (Buffer.compare(Buffer.from(got), Buffer.from(want)) !== 0) bad(`kit paper/clamped: the washi PDF is not cut for the clamped mold`);
+  if (Buffer.compare(Buffer.from(want), Buffer.from(washiPDF(s.p, { side: s.washiSide, end: s.washiEnd }, undefined, ja))) === 0)
+    bad(`kit paper/clamped: the clamped and unclamped washi PDFs are identical — the check above cannot fail`);
+}
+
 // Japanese labels cannot be drawn with base-14 fonts, so they must be dropped, never emitted raw.
 if (winAnsi("和紙 ×8") !== " ×8") bad(`winAnsi should drop Japanese: ${JSON.stringify(winAnsi("和紙 ×8"))}`);
 if (winAnsi("50mm ← 定規で確認") !== "50mm <- ") bad(`winAnsi arrow fold: ${JSON.stringify(winAnsi("50mm ← 定規で確認"))}`);
 
-console.log(`\n=== ${n} combos (incl. ${PRESETS.length * 16} full-scale combos) + ${nw} washi + ${np} pdf + ${ns} preview=PDF + ${nx} extreme + ${nh} hoop + ${nn} small-print + ${ns9} advice-sheet + ${n10} waisted combos, ${fail} FAIL ===`);
+console.log(`\n=== ${n} combos (incl. ${PRESETS.length * 16} full-scale combos) + ${nw} washi + ${np} pdf + ${ns} preview=PDF + ${nx} extreme + ${nh} hoop + ${nn} small-print + ${ns9} advice-sheet + ${n10} waisted combos + ${nk} kits, ${fail} FAIL ===`);
 process.exit(fail ? 1 : 0);

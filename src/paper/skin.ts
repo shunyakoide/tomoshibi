@@ -30,9 +30,9 @@ export function washiParts(p: Design, opts: WashiOpts = {}, t: T = tid) {
 
 /**
  * The washi panels as a **print-ready PDF** (Uint8Array) — the file bundled in the download either
- * route produces. On the cardboard route, hand it `paperP(p, matT)`: the panel width follows the rib
- * count, which that route can clamp. `t` defaults to the identity (= Japanese); every character it
- * can produce has an outline in pdf.ts, which tools/pdffont keeps true.
+ * route produces. Hand it the mold the route makes (`BUILD_ROUTES[route].mold`): the panel width
+ * follows the rib count, which the cardboard route can clamp. `t` defaults to the identity
+ * (= Japanese); every character it can produce has an outline in pdf.ts, which tools/pdffont keeps true.
  */
 export function washiPDF(p: Design, opts: WashiOpts = {}, page = A4, t: T = tid): Uint8Array {
   const { parts } = washiParts(p, opts, t);

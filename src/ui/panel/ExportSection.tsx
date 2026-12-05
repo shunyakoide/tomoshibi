@@ -5,6 +5,7 @@
  */
 import { Stepper, NumInput, SectionLabel, Note } from "../controls.tsx";
 import { useT } from "../theme.ts";
+import { BUILD_ROUTES } from "../../buildRoute.ts";
 import type { Design, Route } from "../../types.ts";
 
 const BED_PRESETS = [180, 220, 250, 256, 300, 350];
@@ -76,12 +77,13 @@ export default function ExportSection({ route, p, nRibs, bedW, bedD, setBedW, se
   bedW: number; bedD: number; setBedW: (v: number) => void; setBedD: (v: number) => void;
   setPrintRibs: (v: number) => void; matT: number; setMatT: (v: number) => void;
 }) {
+  const { printed } = BUILD_ROUTES[route];
   return (
     <div className="border-t border-edge pt-16 mt-4">
       {/* Titled, because the panel is one long scroll: untitled, the first control reads as another
           shape setting. */}
-      <SectionLabel title="印刷・書き出し" hint={route === "stl" ? "3Dプリント" : "段ボール"} />
-      {route === "stl"
+      <SectionLabel title="印刷・書き出し" hint={printed ? "3Dプリント" : "段ボール"} />
+      {printed
         ? <BedGroup bedW={bedW} bedD={bedD} setBedW={setBedW} setBedD={setBedD}
             spiral={!!p.spiral} boards={p.boards} nRibs={nRibs} setPrintRibs={setPrintRibs} />
         : <BoardGroup matT={matT} setMatT={setMatT} />}

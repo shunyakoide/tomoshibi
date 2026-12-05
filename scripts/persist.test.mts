@@ -16,6 +16,7 @@ globalThis.localStorage = {
 
 const P = await import("../src/studio/persist.ts");
 const G = await import("../src/geometry.ts");
+const { BUILD_ROUTES } = await import("../src/buildRoute.ts");
 const { DEFAULTS, LIMITS, T_GAP, NECK_MIN, OPENING_MIN } = await import("../src/config.ts");
 const { FRESH } = P;
 type SavedState = import("../src/studio/persist.ts").SavedState;
@@ -592,7 +593,7 @@ t("non-object JSON → null", P.parseImport("42") === null);
   const keys = (raw: SavedState) => {
     const s = P.sanitizeSaved(JSON.parse(P.serializeState(raw)))!;
     return buildAlerts(figures(s.p, { ...s, t: tr }),
-      { isLit: false, bedRules: s.route === "stl", bedW: s.bedW, bedD: s.bedD, t: tr }).map((a) => a.key);
+      { isLit: false, bedRules: BUILD_ROUTES[s.route].printed, bedW: s.bedW, bedD: s.bedD, t: tr }).map((a) => a.key);
   };
   const paper = (p: Partial<SavedState["p"]>, matT = FRESH.matT): SavedState => ({ ...FRESH, route: "paper", matT, p: { ...FRESH.p, ...p } });
   const cases: [string, SavedState][] = [

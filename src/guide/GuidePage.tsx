@@ -18,6 +18,7 @@ import { useEffect, useMemo, useState } from "react";
 import { disposeFigures } from "../three/figures.ts";
 import { KIT, KIT_FIGS, PARTS, STEPS } from "./content.ts";
 import { Fig, GUIDE_P, drawn, figure } from "./figures.tsx";
+import { BUILD_ROUTES } from "../buildRoute.ts";
 import WayItem, { STEP_P } from "./WayItem.tsx";
 import { useT } from "../ui/theme.ts";
 import { Badge, Button, SegButton } from "../ui/controls.tsx";
@@ -75,10 +76,10 @@ export default function GuidePage({ lang, route, onRoute, onClose, onGoPrint, on
   onGoNote: (slug: NoteSlug, hash?: string) => void;
 }) {
   const t = useT();
-  const stl = route !== "paper";
+  const stl = BUILD_ROUTES[route].printed;
   const steps = STEPS.filter((s) => stl || !s.stl);
   const parts = PARTS.filter((s) => stl || !s.stl);
-  const p = stl ? GUIDE_P.stl : GUIDE_P.paper;
+  const p = GUIDE_P[route];
 
   // The options a step actually offers HERE. `needs` gates on the DESIGN, not the route: sockets off
   // — or an opening too small for them — drops the legs way. Both routes offer all three when the

@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { maxBoards } from "../geometry.ts";
 import { printedRibs } from "../parts.ts";
+import { BUILD_ROUTES } from "../buildRoute.ts";
 import * as kit from "./kit.ts";
 import { useFigures, buildAlerts } from "./derived.ts";
 import { AlertBar } from "../ui/Alerts.tsx";
@@ -128,10 +129,7 @@ export default function TomoshibiStudio() {
   const nRibs = printedRibs(p, printRibs);
 
   // ---- Exports ----
-  // Each is an arrow so `moldSrc` and `washiOpts`, declared below, are read at click time rather
-  // than at definition time.
   const downloadKit = () => kit.downloadKit(s, nRibs, t);
-  const downloadPaperKit = () => kit.downloadPaperKit({ p, matT, moldSrc, washiOpts, t });
   // Both hand the WHOLE record over, so `setS` IS the apply callback: a restore or a reset that
   // reinstates only the fields someone remembered to list is the bug this collapse exists for.
   const exportDesign = () => kit.exportDesign(s);
@@ -163,10 +161,11 @@ export default function TomoshibiStudio() {
   }, [moldSrc, view, printRibs, bedW, bedD, route, three]);
 
   const isLit = view === "lit";   // lit = a viewing mode: panel hidden, dark background
-  const bedRules = route === "stl";   // does a print bed constrain this design at all? (cardboard: never)
+  const { printed } = BUILD_ROUTES[route];
+  const bedRules = printed;   // does a print bed constrain this design at all? (cardboard: never)
   // The cardboard print view is a document, not a scene: PagePreview draws the template's pages over
   // the (idle) canvas, as the section editor does.
-  const paperPreview = view === "print" && route === "paper" && !isLit;
+  const paperPreview = view === "print" && !printed && !isLit;
 
   // ---- The sheet's geometry ----
   const sheetCtl = useBottomSheet({ narrow, isLit, lang });
@@ -258,7 +257,7 @@ export default function TomoshibiStudio() {
           maxDia={maxDia} ribLen={ribLen} topOpen={topOpen} botOpen={botOpen}
           ribFits={ribFits} bedRules={bedRules}
           kitNote={kitNote} setKitNote={setKitNote} onGuide={() => goPage("guide")}
-          onDownloadStl={downloadKit} onDownloadPaper={downloadPaperKit} />
+          onDownload={downloadKit} />
       }>
         <Toolbar undo={undo} redo={redo} canUndo={canUndo} canRedo={canRedo} />
 

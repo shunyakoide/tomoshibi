@@ -4,18 +4,20 @@
  *
  * Named `kit.ts` rather than `exports.ts`: "export" already means something else on every line.
  */
+import type * as THREE from "three";
 import { maxRadius } from "../geometry.ts";
 import { printParts, ribRange, type PartKey } from "../parts.ts";
-import { exportZip, zipBundle, downloadFile, type Part } from "../io/stl.ts";
+import { buildSTL, zipBundle, downloadFile } from "../io/stl.ts";
 import { paperPDF, washiPDF } from "../papercraft.ts";
+import { BUILD_ROUTES } from "../buildRoute.ts";
 import { serializeState, parseImport, STORAGE_KEY, FRESH, type SavedState } from "./persist.ts";
 import { WASHI_PDF } from "../config.ts";
 import type { T } from "../i18n.ts";
-import type { Design } from "../types.ts";
+import type { Design, Route } from "../types.ts";
 
 // File name per non-rib part. Keyed by `PartKey`, so a part added to `printParts` fails the build
 // here until it has a file. Koma and post are printed twice — the name says so.
-const FILE: Record<Exclude<PartKey, "rib">, string> = {
+export const STL_FILE: Record<Exclude<PartKey, "rib">, string> = {
   koma: "tomoshibi_koma_print2.stl",
   stand: "tomoshibi_stand_column_print2.stl",
   board: "tomoshibi_stand_base.stl",
@@ -23,9 +25,10 @@ const FILE: Record<Exclude<PartKey, "rib">, string> = {
   ringTop: "tomoshibi_ring_top.stl",
 };
 
-/** The STL kit: every printed part, the design as a backup, and the washi template. */
-export function downloadKit(s: SavedState, nRibs: number, t: T): void {
-  const { p, washiSide, washiEnd } = s;
+type Files = Record<string, Uint8Array>;
+
+/** Every printed part as STL bytes. */
+function stlFiles(p: Design, nRibs: number): Files {
   const parts = printParts(p, ribRange(nRibs));
   // Rib file layout. Spiral: one rib per file (tomoshibi_rib_01.stl …), placeable individually in
   // the slicer. Otherwise the ribs are identical and go in one file, side by side (print one,
@@ -33,37 +36,62 @@ export function downloadKit(s: SavedState, nRibs: number, t: T): void {
   const w = maxRadius(p) + 12;
   const ribs = parts.filter((x) => x.key === "rib");
   for (const r of ribs) r.geo.translate(p.spiral ? 0 : r.k * w, p.tabLen, p.boardT / 2);
-  const ribEntries: Part[] = p.spiral
-    ? ribs.map((r) => ({ name: `tomoshibi_rib_${String(r.k + 1).padStart(2, "0")}.stl`, geos: [r.geo] }))
-    : [{ name: `tomoshibi_ribs_x${nRibs}.stl`, geos: ribs.map((r) => r.geo) }];
-  // The config JSON rides along so the ZIP is itself a design backup — the WHOLE record, through the
-  // same serializer as 「バックアップを保存」, so a restore from the ZIP loses no setting.
-  // The washi template too: its panel width follows the rib count you are about to print and,
-  // unlike the parts, cannot be re-derived from the STLs. A PDF, so it prints at 100%, in the UI's
-  // language.
-  const cfg = serializeState(s);
-  exportZip([
-    ...ribEntries,
-    ...parts.flatMap((x) => (x.key === "rib" ? [] : [{ name: FILE[x.key], geos: [x.geo] }])),
-  ], "tomoshibi_kit.zip", [
-    { name: "tomoshibi_config.json", bytes: new TextEncoder().encode(cfg) },
-    { name: WASHI_PDF, bytes: washiPDF(p, { side: washiSide, end: washiEnd }, undefined, t) },
-  ]);
+  const files: Files = {};
+  const add = (name: string, geos: THREE.BufferGeometry[]) => { files[name] = new Uint8Array(buildSTL(geos)); };
+  if (p.spiral) for (const r of ribs) add(`tomoshibi_rib_${String(r.k + 1).padStart(2, "0")}.stl`, [r.geo]);
+  else add(`tomoshibi_ribs_x${nRibs}.stl`, ribs.map((r) => r.geo));
+  for (const x of parts) if (x.key !== "rib") add(STL_FILE[x.key], [x.geo]);
+  return files;
 }
 
+// The washi template rides in both ZIPs, cut for the mold the route makes, in the UI's language.
+// A PDF, so it prints at 100%; and unlike the parts it cannot be re-derived from the STLs.
+const washi = (s: SavedState, t: T) => washiPDF(BUILD_ROUTES[s.route].mold(s.p, s.matT),
+  { side: s.washiSide, end: s.washiEnd }, undefined, t);
+
+/** A row of the list shown under the download button. `what` is the UI string after the name. */
+export type KitFile = { name: string; what: string };
+
 /**
- * The cardboard bundle, shaped like the STL kit's: one download, washi a separate PDF inside it.
- * Both follow the UI's language.
+ * What each route downloads: the ZIP's name, the files built into it, and the list the panel shows
+ * of them. One table, so the list cannot name a file the ZIP does not hold (`check:paper` holds the
+ * two together). A `*` in a listed name stands for the files it groups.
  */
-export function downloadPaperKit(a: {
-  p: Design; matT: number; moldSrc: Design; washiOpts: { side: number; end: number }; t: T;
-}): void {
-  const { p, matT, moldSrc, washiOpts, t } = a;
-  zipBundle({
-    "tomoshibi_katagami_a4.pdf": paperPDF(p, matT, undefined, t),
-    // moldSrc, not p: on this route the panel follows the possibly-clamped rib count.
-    [WASHI_PDF]: washiPDF(moldSrc, washiOpts, undefined, t),
-  }, "tomoshibi_katagami.zip");
+export const KITS: Record<Route, { zip: string; files: (s: SavedState, nRibs: number, t: T) => Files; list: KitFile[] }> = {
+  stl: {
+    zip: "tomoshibi_kit.zip",
+    // The config JSON rides along so the ZIP is itself a design backup — the WHOLE record, through
+    // the same serializer as 「バックアップを保存」, so a restore from the ZIP loses no setting.
+    files: (s, nRibs, t) => ({
+      ...stlFiles(s.p, nRibs),
+      "tomoshibi_config.json": new TextEncoder().encode(serializeState(s)),
+      [WASHI_PDF]: washi(s, t),
+    }),
+    list: [
+      { name: "tomoshibi_*.stl", what: " — 羽根板・コマ・土台・口輪" },
+      { name: WASHI_PDF, what: " — 和紙の型紙(原寸で印刷)" },
+      { name: "tomoshibi_config.json", what: " — 設計のバックアップ" },
+    ],
+  },
+  paper: {
+    zip: "tomoshibi_katagami.zip",
+    files: (s, _nRibs, t) => ({
+      "tomoshibi_katagami_a4.pdf": paperPDF(s.p, s.matT, undefined, t),
+      [WASHI_PDF]: washi(s, t),
+    }),
+    // The hoops are new to this document, and a ZIP that is "the template" says nothing about what
+    // is in it.
+    list: [
+      { name: "tomoshibi_katagami_a4.pdf", what: " — 型紙(羽根板・コマ・口輪)" },
+      { name: WASHI_PDF, what: " — 和紙の型紙(原寸で印刷)" },
+    ],
+  },
+};
+
+/** The kit for the route `s` is on, as one ZIP download. */
+export function downloadKit(s: SavedState, nRibs: number, t: T): void {
+  const kit = KITS[s.route];
+  zipBundle(kit.files(s, nRibs, t), kit.zip);
 }
 
 /**

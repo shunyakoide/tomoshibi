@@ -106,8 +106,8 @@ export function paperP(p: Design, matT: number): Design {
  * growing until it had one — see `buildAlerts`. It stays because `check:paper` measures it, and
  * because the number the app could one day quote has to come from here rather than be re-derived.
  */
-export function paperFit(p: Design, matT: number) {
-  const pk = paperP(p, matT);
+export const paperFit = (p: Design, matT: number) => fitOf(p, paperP(p, matT));
+function fitOf(p: Design, pk: Design) {
   const nMax = maxBoards(pk);
   return {
     // `notchWidth(pk)` and not `matT`: the notch this route DRAWS is narrower than the board (see
@@ -126,7 +126,7 @@ export function paperFit(p: Design, matT: number) {
  */
 export function paperParts(p: Design, matT: number, t: T = tid) {
   const pk = paperP(p, matT);   // = the mold this template actually cuts (thickness applied, count clamped)
-  const { wall, clamped, nMax } = paperFit(p, matT);   // one source for the fit warnings, shared with the app's alert
+  const { wall, clamped, nMax } = fitOf(p, pk);   // one source for the fit warnings, shared with the app's alert
 
   // All ribs are identical unless spiral winding shifts the tick positions per rib; identical ones
   // are emitted as a single sheet labelled "×N" rather than N duplicates.
