@@ -16,7 +16,7 @@ const ROUTES: [Route, string][] = [["stl", "3Dプリント"], ["paper", "段ボ�
 // PagePreview's `pt-124` clears the LOWER of these two rows (62 plus the row's own height), so a
 // tab's padding or font size moves that number too.
 const CHIP_BOX = "absolute left-16 flex gap-2 p-4 rounded-lg border backdrop-blur-[6px] "
-  + "shadow-[0_2px_10px_rgba(59,52,43,0.07)]";
+  + "shadow-chip";
 // No ink of its own: the unpressed colour is INHERITED from the chip box, which takes it from
 // `chipStyle` along with the ground it sits on. Hardcoding it here meant the two moved apart — the
 // box went dark in the lit view while the text stayed the light view's brown, at 3.3:1.
@@ -26,7 +26,7 @@ const TAB_BOX = "px-14 py-7 border-0 rounded-sm cursor-pointer transition-all du
 // split the phone's two selects make. Two filled rows stacked read as two places to be.
 const TAB_SKIN = TAB_BOX + "aria-pressed:bg-accent aria-pressed:text-[#fff]";
 const ROUTE_TAB_SKIN = TAB_BOX + "aria-pressed:bg-accent-08 aria-pressed:text-head "
-  + "aria-pressed:shadow-[inset_0_0_0_1px_var(--color-accent-45)]";
+  + "aria-pressed:shadow-inset-accent";
 
 /** Wide: two rows of chips floating over the canvas. */
 export function ViewChips({ view, setView, route, setRoute, isLit }: {

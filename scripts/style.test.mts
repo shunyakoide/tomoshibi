@@ -109,8 +109,33 @@ for (const name of tokens.keys()) {
   }
 }
 // A cleared namespace is what stops `text-red-500` / `text-xs` from silently existing.
-for (const ns of ["color-*", "text-*", "radius-*"]) {
+for (const ns of ["color-*", "text-*", "radius-*", "leading-*", "tracking-*", "shadow-*"]) {
   if (tokens.get(ns) !== "initial") fail.push(`@theme must clear --${ns} with \`initial\` before declaring ours`);
+}
+
+// ---- 3b'. line height, letter spacing and shadows come from @theme, and every step is used ------
+// These three live only in index.css (nothing in JS needs them), so the check is one-sided: no
+// bracket value in a component, no raw value in index.css, no step nobody uses.
+{
+  const NS = ["leading", "tracking", "shadow"];
+  const steps = [...tokens.keys()].filter((k) => NS.some((n) => k.startsWith(n + "-")) && !k.endsWith("-*"));
+  const usedSteps = new Set<string>();
+  for (const f of walk("src", [".ts", ".tsx"])) {
+    readFileSync(f, "utf8").split("\n").forEach((line, i) => {
+      for (const m of line.matchAll(/\b(leading|tracking|shadow)-\[[^\]]*\]/g)) {
+        fail.push(`${f}:${i + 1}  ${m[0]} — add a --${m[1]}-* step to @theme and use it`);
+      }
+      for (const m of line.matchAll(/\b((?:leading|tracking|shadow)-[a-z0-9-]+)/g)) usedSteps.add(m[1]);
+    });
+  }
+  css.forEach((line, i) => {
+    if (line.includes("@theme")) return;
+    for (const m of line.matchAll(/\b(line-height|letter-spacing|box-shadow):\s*([^;]+)/g)) {
+      if (!/^(var\(--|none\b)/.test(m[2].trim())) fail.push(`src/index.css:${i + 1}  ${m[1]}: ${m[2].trim()} — use a @theme step`);
+    }
+    for (const m of line.matchAll(/var\(--((?:leading|tracking|shadow)-[a-z0-9-]+)\)/g)) usedSteps.add(m[1]);
+  });
+  for (const s of steps) if (!usedSteps.has(s)) fail.push(`@theme --${s} is used nowhere — retire it or use it`);
 }
 
 // ---- 3c. the app's CSS must stay inside @layer components ------------------------------------

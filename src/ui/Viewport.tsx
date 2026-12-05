@@ -45,7 +45,7 @@ export default function Viewport({
           reaches far enough right that the readout printed through it. Right-aligned either way, so
           it reads as a status line rather than a control. */}
       <div className="absolute top-24 right-24 text-base narrow:top-10 narrow:right-12 narrow:text-sm
-        font-mono tracking-[0.05em] text-right pointer-events-none" style={{ color: chipTxt }}>
+        font-mono tracking-sm text-right pointer-events-none" style={{ color: chipTxt }}>
         ⌀{maxDia} × H{height} mm
       </div>
 

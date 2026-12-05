@@ -16,7 +16,7 @@ export function SectionLabel({ title, hint }: { title: string; hint?: string }) 
   const t = useT();
   return (
     <div className="flex items-baseline justify-between mb-10">
-      <b className="text-xs font-bold tracking-[0.14em] text-head">{t(title)}</b>
+      <b className="text-xs font-bold tracking-xl text-head">{t(title)}</b>
       {hint && <i className="text-xs not-italic text-fine">{t(hint)}</i>}
     </div>
   );
@@ -199,7 +199,7 @@ export function Button({ onClick, disabled, title, className = "", children }: {
 export function Badge({ children }: { children: React.ReactNode }) {
   return (
     <em className="ml-5 narrow:ml-3 px-4 border border-current rounded-xs text-2xs not-italic
-      font-bold tracking-[0.04em] uppercase opacity-72 align-[1px]">{children}</em>
+      font-bold tracking-xs uppercase opacity-72 align-[1px]">{children}</em>
   );
 }
 
@@ -240,16 +240,16 @@ export function CTA({ label, onClick, outline }: { label: string; onClick: () =>
       /* The border belongs to the OUTLINE branch, not the base: box-sizing is border-box, so a
          transparent 1px border on the filled one would make it 2px taller. */
       className={`w-full p-12 rounded-lg cursor-pointer font-sans text-md font-bold
-        tracking-[0.08em] hover:brightness-[1.06] ${outline
+        tracking-lg hover:brightness-[1.06] ${outline
           ? "bg-card text-accent border border-accent-5 shadow-none"
-          : "bg-accent text-[#fff] border-0 shadow-[0_3px_10px_var(--color-accent-3)]"}`}>
+          : "bg-accent text-[#fff] border-0 shadow-cta"}`}>
       {t(label)}
     </button>
   );
 }
 
 /** The small-print look. Shared with the export manifest, which is a note that is not a `Note`. */
-export const NOTE_SKIN = "text-xs leading-[1.6] text-fine [&_strong]:text-text";
+export const NOTE_SKIN = "text-xs leading-lg text-fine [&_strong]:text-text";
 
 /**
  * Small note under a control or CTA. Accepts rich children, so it is not translated here.

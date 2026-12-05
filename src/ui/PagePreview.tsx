@@ -56,7 +56,7 @@ export default function PagePreview({ p, matT, mold, washiOpts }: {
                 template, which is the one thing they are not — they are a separate file, cut from
                 paper rather than board, and printed at a different moment. */}
             <div className={`flex items-baseline gap-8 pb-8 ${i ? "pt-28 narrow:pt-20" : ""}`}>
-              <b className="text-xs font-bold tracking-[0.14em] text-head">{t(doc.title)}</b>
+              <b className="text-xs font-bold tracking-xl text-head">{t(doc.title)}</b>
               <i className="text-xs not-italic text-fine">{t(doc.note)}</i>
             </div>
             {/* **`auto-fill`, not `auto-fit`.** Both documents are laid out on their own grid, and
@@ -79,7 +79,7 @@ export default function PagePreview({ p, matT, mold, washiOpts }: {
           </div>
         ))}
       </div>
-      <div className="flex-none pt-8 px-20 pb-12 text-sm leading-[1.5] font-semibold text-text
+      <div className="flex-none pt-8 px-20 pb-12 text-sm leading-md font-semibold text-text
         bg-[rgba(255,255,255,0.82)] border-t border-edge backdrop-blur-[4px]">
         {t("型紙プレビュー · 段ボール {n} ページ + 和紙 {w} ページ", { n: pages, w: washi.pages })}
         <span className="font-normal"> — {t("画面上は原寸ではありません。PDF をダウンロードして原寸で印刷してください。")}</span>

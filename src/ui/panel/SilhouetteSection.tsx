@@ -20,7 +20,7 @@ export default function SilhouetteSection({ p, setP, drag, setDrag }: {
             return { ...n, pts: silhouetteFloors(n.pts, n.height) };
           }) }} />
       ))}
-      <div className="text-sm leading-[1.5] text-fine pt-2 pb-4">
+      <div className="text-sm leading-md text-fine pt-2 pb-4">
         {t("首の高さ・張り出しは断面図の◇(最外の制御点)を上下/左右にドラッグ")}
       </div>
     </div>

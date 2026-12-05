@@ -12,7 +12,7 @@ import type { T } from "../i18n.ts";
    property it set, so a note inside a step never looked like a note. Utilities have no such
    accidents, which also means the accident has to be written out on purpose. It lives HERE, with
    the option body derived from it, so the step's paragraphs and the way's cannot drift apart. */
-export const STEP_P = "m-0 text-md leading-[1.8] text-text";
+export const STEP_P = "m-0 text-md leading-3xl text-text";
 const OPT_P = `${STEP_P} col-span-full max-w-[60ch] mb-2`;
 const OPT_NOTE = `${OPT_P} mt-10`;
 const WAY_LI = "grid grid-cols-[minmax(0,300px)_minmax(0,1fr)] gap-x-20 gap-y-6 "
@@ -31,7 +31,7 @@ const DETAIL_NUM = "before:content-[counter(gd)] before:inline-block "
   + "before:mr-6 before:font-mono before:text-sm before:font-bold "
   + "before:text-fine";
 const DETAIL_TITLE = "inline m-0 text-base font-bold text-head";
-const DETAIL_BODY = "m-0 text-base leading-[1.8] text-text";
+const DETAIL_BODY = "m-0 text-base leading-3xl text-text";
 
 export default function WayItem({ o, stl, figs, t }: {
   o: Way; stl: boolean; figs: Record<string, string | null>; t: T;

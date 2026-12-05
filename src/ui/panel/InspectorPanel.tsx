@@ -19,7 +19,7 @@ export default function InspectorPanel({ narrow, ctl, bar, header, children, foo
     <aside ref={ctl.asideRef}
       className="flex flex-col min-h-0 w-336 flex-[0_0_336px] bg-panel text-text border-l border-edge
         narrow:w-auto narrow:flex-none narrow:border-l-0 narrow:border-t narrow:rounded-t-2xl
-        narrow:overflow-hidden narrow:shadow-[0_-6px_22px_rgba(59,52,43,0.13)]"
+        narrow:overflow-hidden narrow:shadow-sheet"
       style={narrow ? {
         height: ctl.sheetHeight,
         transition: ctl.animate ? "height 0.22s cubic-bezier(0.32,0.72,0,1)" : undefined,

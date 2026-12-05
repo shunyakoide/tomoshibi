@@ -124,7 +124,7 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
            negative. Width 560 rather than 520, below which a step caption strands a character in
            Japanese. */
         className="relative m-auto w-[min(560px,100%)] rounded-2xl border border-edge bg-panel
-          text-text font-sans shadow-[0_18px_50px_rgba(43,36,26,0.3)]
+          text-text font-sans shadow-dialog
           pt-26 px-26 pb-22 max-[480px]:pt-18 max-[480px]:px-16 max-[480px]:pb-16">
         {/* The only way out that is not also a choice. It is chrome, not a third option beside the
             two routes, which is what it read as while it was a button on a footer row. */}
@@ -160,7 +160,7 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
                   max-[480px]:text-left max-[480px]:p-2">
                   <StepIcon kind={kind} />
                   <div className="text-base font-bold max-[480px]:flex-none">{t(title)}</div>
-                  <div className="text-xs text-fine leading-[1.45] max-[480px]:flex-auto">{t(caption)}</div>
+                  <div className="text-xs text-fine leading-sm max-[480px]:flex-auto">{t(caption)}</div>
                 </div>
               </React.Fragment>
             ))}
@@ -177,7 +177,7 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
               text-text no-underline hover:bg-accent-06 group">
             <span className="flex-auto min-w-0">
               <b className="block text-md font-bold group-hover:text-accent">{t("作り方を見る")}</b>
-              <span className="block text-xs text-fine leading-[1.45]">{t("用意するもの、型の組み方から灯りのつけ方まで")}</span>
+              <span className="block text-xs text-fine leading-sm">{t("用意するもの、型の組み方から灯りのつけ方まで")}</span>
             </span>
             <span aria-hidden="true" className="flex-none text-accent text-lg leading-none">→</span>
           </a>
@@ -198,17 +198,17 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
                 aria-current={route === key ? "true" : undefined} onClick={() => onPick(key)}
                 className="group min-w-0 flex flex-col gap-3 text-left pt-12 px-13 pb-12
                   rounded-lg cursor-pointer bg-card text-text border border-accent-45
-                  shadow-[0_2px_8px_var(--color-accent-08)] font-sans
+                  shadow-accent-sm font-sans
                   transition-[background-color,border-color,box-shadow] duration-[130ms]
-                  hover:bg-[#fffaf5] hover:border-accent hover:shadow-[0_4px_14px_var(--color-accent-25)]
-                  active:shadow-[0_1px_4px_var(--color-accent-25)] active:translate-y-[1px]
+                  hover:bg-[#fffaf5] hover:border-accent hover:shadow-accent-lg
+                  active:shadow-accent-xs active:translate-y-[1px]
                   aria-[current=true]:bg-accent-06 aria-[current=true]:border-accent">
                 <b className="flex items-center gap-5 text-md font-bold
                   group-aria-[current=true]:text-accent">
                   {t(title)}
                   <span aria-hidden="true" className="ml-auto text-accent text-lg leading-none">→</span>
                 </b>
-                <i className="text-xs not-italic leading-[1.45] text-fine">{t(caption)}</i>
+                <i className="text-xs not-italic leading-sm text-fine">{t(caption)}</i>
               </button>
             ))}
           </div>
