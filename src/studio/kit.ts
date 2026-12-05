@@ -5,7 +5,6 @@
  * Named `kit.ts` rather than `exports.ts`: "export" already means something else on every line.
  */
 import type * as THREE from "three";
-import { maxRadius } from "../geometry.ts";
 import { printParts, ribRange, type PartKey } from "../parts.ts";
 import { buildSTL, zipBundle, downloadFile } from "../io/stl.ts";
 import { paperPDF, washiPDF } from "../papercraft.ts";
@@ -30,16 +29,14 @@ type Files = Record<string, Uint8Array>;
 /** Every printed part as STL bytes. */
 function stlFiles(p: Design, nRibs: number): Files {
   const parts = printParts(p, ribRange(nRibs));
-  // Rib file layout. Spiral: one rib per file (tomoshibi_rib_01.stl …), placeable individually in
-  // the slicer. Otherwise the ribs are identical and go in one file, side by side (print one,
-  // duplicate it).
-  const w = maxRadius(p) + 12;
-  const ribs = parts.filter((x) => x.key === "rib");
-  for (const r of ribs) r.geo.translate(p.spiral ? 0 : r.k * w, p.tabLen, p.boardT / 2);
+  // One rib per file (tomoshibi_rib_01.stl …), each placeable on its own bed in the slicer: several
+  // in one file side by side outgrew any bed, while the preview spread them over several plates.
   const files: Files = {};
   const add = (name: string, geos: THREE.BufferGeometry[]) => { files[name] = new Uint8Array(buildSTL(geos)); };
-  if (p.spiral) for (const r of ribs) add(`tomoshibi_rib_${String(r.k + 1).padStart(2, "0")}.stl`, [r.geo]);
-  else add(`tomoshibi_ribs_x${nRibs}.stl`, ribs.map((r) => r.geo));
+  for (const r of parts) if (r.key === "rib") {
+    r.geo.translate(0, p.tabLen, p.boardT / 2);
+    add(`tomoshibi_rib_${String(r.k + 1).padStart(2, "0")}.stl`, [r.geo]);
+  }
   for (const x of parts) if (x.key !== "rib") add(STL_FILE[x.key], [x.geo]);
   return files;
 }

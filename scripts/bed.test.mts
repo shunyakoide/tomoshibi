@@ -10,9 +10,10 @@ import { figures, buildAlerts } from "../src/studio/derived.ts";
 import { FRESH } from "../src/studio/persist.ts";
 import { PRESETS, DEFAULTS } from "../src/config.ts";
 import { makeT } from "../src/i18n.ts";
-import { layoutPlates, placed, hull, BED_MARGIN, type Pt } from "../src/bed.ts";
+import { fitOnBed, layoutPlates, placed, hull, BED_MARGIN, type Pt } from "../src/bed.ts";
 import { printParts, ribRange, footprint, PLATE_GROUP } from "../src/parts.ts";
 import { ribOutline2D } from "../src/geometry.ts";
+import { KITS } from "../src/studio/kit.ts";
 import type { Design } from "../src/types.ts";
 
 let fail = 0;
@@ -107,6 +108,24 @@ for (const [preset, h, bed] of [["egg", 150, 100], ["egg", 150, 110], ["barrel",
   for (const x of all) {
     if (x.fits && !inside(x.at, bed, BED_MARGIN)) bad(`${tag}: ${x.label} fits the bed but is drawn off it`);
     if (!x.fits && all.filter((y) => y.plate === x.plate).length > 1) bad(`${tag}: ${x.label} does not fit but shares plate ${x.plate}`);
+  }
+}
+
+// ---- 7. Every rib STL fits the bed the preview fits one rib on ----
+// Several ribs used to share one file, side by side: eight on a 256mm bed made one 841mm object
+// while the preview spread them over four plates.
+{
+  const s = { ...FRESH, p: design("egg", 217) };
+  const files = KITS.stl.files(s, 8, ja);
+  const ribs = Object.keys(files).filter((f) => f.includes("_rib"));
+  if (ribs.length !== 8) bad(`8 ribs: ${ribs.length} rib files (${ribs.join(", ")})`);
+  for (const name of ribs) {
+    // Binary STL: an 80-byte header, a count, then 50 bytes a triangle, its three corners at +12.
+    const v = new DataView(files[name].buffer, files[name].byteOffset);
+    const pts: Pt[] = [];
+    for (let i = 0, n = v.getUint32(80, true); i < n; i++)
+      for (let c = 0; c < 3; c++) { const o = 84 + i * 50 + 12 + c * 12; pts.push([v.getFloat32(o, true), v.getFloat32(o + 4, true)]); }
+    if (!fitOnBed(hull(pts), 256, 256).fits) bad(`8 ribs: ${name} does not fit a 256mm bed`);
   }
 }
 
