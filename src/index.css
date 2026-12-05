@@ -200,6 +200,12 @@ body {
 }
 #root { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }   /* notch / home indicator */
 
+/* Reduced motion: every transition, the inline ones on the viewport and the sheet included, jumps to
+   its end state. `!important` because those two are style attributes. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0s !important; }
+}
+
 /* ---- range slider ----
    --pct is set inline per row (how far along the value sits); the colours come from the palette.
    Thumb and filled track are both --color-accent, so changing the accent moves the whole control at
