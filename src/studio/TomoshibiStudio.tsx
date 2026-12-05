@@ -259,34 +259,47 @@ export default function TomoshibiStudio() {
           kitNote={kitNote} setKitNote={setKitNote} onGuide={() => goPage("guide")}
           onDownload={downloadKit} />
       }>
-        <Toolbar undo={undo} redo={redo} canUndo={canUndo} canRedo={canRedo} />
-
-        {/* The lit chip is derived from p.pts inside PresetChips, so it goes dark as soon as the
-            curve is edited — picking a preset stores no "which one was clicked" flag. */}
-        <PresetChips p={p} onPick={(pr) => {
-          setSel(null);
-          // `presetDesign` IS the pick: the chip is lit by it and its picture is drawn from it, so
-          // there is nothing here for the three of them to disagree about (`ui/presetChip.ts`).
-          setP((o) => presetDesign(pr, o));
-        }} />
-
-        {/* Narrow: `ui/PointBar.tsx` carries this instead. Gated HERE rather than by a `compact`
-            prop the card early-returned on, which ran its hooks' worth of work before dropping it. */}
-        {view === "2d" && !narrow && (
-          <PointCard p={p} setP={setP} sel={sel} setSel={setSel} editMode={editMode} setEditMode={setEditMode} />
+        {/* Each view shows only the controls it draws. Undo follows the design edits, which live
+            in the section and assembly views; the print view's settings are not in its history. */}
+        {(view === "2d" || view === "mold") && (
+          <Toolbar undo={undo} redo={redo} canUndo={canUndo} canRedo={canRedo} />
         )}
 
-        <SilhouetteSection p={p} setP={setP} drag={drag} setDrag={setDrag} />
-        <FrameworkSection p={p} setP={setP} boardsMax={boardsMax} drag={drag} setDrag={setDrag} />
-        <HigoSection p={p} setP={setP} drag={drag} setDrag={setDrag} />
-        <WashiSection boards={moldSrc.boards} side={washiSide} end={washiEnd}
-          setSide={(v) => set("washiSide", v)} setEnd={(v) => set("washiEnd", v)} gore={washiG} />
-        <RingSection legSockets={!!p.legSockets} legsFit={legsFit}
-          onToggle={() => setP((o) => ({ ...o, legSockets: !o.legSockets }))} />
+        {view === "2d" && (
+          <>
+            {/* The lit chip is derived from p.pts inside PresetChips, so it goes dark as soon as the
+                curve is edited — picking a preset stores no "which one was clicked" flag. */}
+            <PresetChips p={p} onPick={(pr) => {
+              setSel(null);
+              // `presetDesign` IS the pick: the chip is lit by it and its picture is drawn from it, so
+              // there is nothing here for the three of them to disagree about (`ui/presetChip.ts`).
+              setP((o) => presetDesign(pr, o));
+            }} />
+            {/* Narrow: `ui/PointBar.tsx` carries this instead. */}
+            {!narrow && (
+              <PointCard p={p} setP={setP} sel={sel} setSel={setSel} editMode={editMode} setEditMode={setEditMode} />
+            )}
+            <SilhouetteSection p={p} setP={setP} drag={drag} setDrag={setDrag} />
+          </>
+        )}
+
+        {view === "mold" && (
+          <>
+            <FrameworkSection p={p} setP={setP} boardsMax={boardsMax} drag={drag} setDrag={setDrag} />
+            <HigoSection p={p} setP={setP} drag={drag} setDrag={setDrag} />
+            <RingSection legSockets={!!p.legSockets} legsFit={legsFit}
+              onToggle={() => setP((o) => ({ ...o, legSockets: !o.legSockets }))} />
+          </>
+        )}
+
         {view === "print" && (
-          <ExportSection route={route} p={p} nRibs={nRibs}
-            bedW={bedW} bedD={bedD} setBedW={(v) => set("bedW", v)} setBedD={(v) => set("bedD", v)}
-            setPrintRibs={(v) => set("printRibs", v)} matT={matT} setMatT={(v) => set("matT", v)} />
+          <>
+            <WashiSection boards={moldSrc.boards} side={washiSide} end={washiEnd}
+              setSide={(v) => set("washiSide", v)} setEnd={(v) => set("washiEnd", v)} gore={washiG} />
+            <ExportSection route={route} p={p} nRibs={nRibs}
+              bedW={bedW} bedD={bedD} setBedW={(v) => set("bedW", v)} setBedD={(v) => set("bedD", v)}
+              setPrintRibs={(v) => set("printRibs", v)} matT={matT} setMatT={(v) => set("matT", v)} />
+          </>
         )}
         {/* The wordmark, phone only, at the END of the scroll: the panel header it sat in is gone
             here, and at the top it would spend the first 40px of every pull on identity. */}
