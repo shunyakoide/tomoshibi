@@ -42,7 +42,8 @@ function turned(pts: Pt[], deg: number) {
  * A footprint on a W×D bed → { fits, angle } (angle in degrees, in the bed plane, as `rotateZ`).
  * Policy: axis-aligned whenever it fits that way, the long side along the bed's long side; tilting
  * only when the part would overrun the bed edge. A needed tilt sweeps the half turn for the
- * best-fitting angle — ≈45° on a square bed, steeper or shallower on a rectangular one.
+ * best-fitting angle — ≈45° on a square bed, steeper or shallower on a rectangular one. A part that
+ * fits at no angle lies at 0°, 45°, 90° or 135°.
  */
 export function fitOnBed(pts: Pt[], W: number, D: number): { fits: boolean; angle: number } {
   const w = W - 2 * BED_MARGIN, d = D - 2 * BED_MARGIN;
@@ -56,7 +57,11 @@ export function fitOnBed(pts: Pt[], W: number, D: number): { fits: boolean; angl
     const r = ratio(deg);
     if (r < best) { best = r; angle = deg; }
   }
-  return { fits: ok(best), angle };
+  if (ok(best)) return { fits: true, angle };
+  // Fits at no angle: lie square or diagonal, whichever overhangs least. The best near-miss is an
+  // arbitrary 1° or 89°, which reads as a mistake rather than as "too big".
+  angle = [0, 45, 90, 135].reduce((a, b) => (ratio(b) < ratio(a) ? b : a));
+  return { fits: false, angle };
 }
 
 /** Where a part goes: turn it by `angle`, then move it by (dx, dy) onto plate `plate`, whose bed is [0,W]×[0,D]. */

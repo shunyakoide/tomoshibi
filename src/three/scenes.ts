@@ -80,6 +80,8 @@ const HIGO_MAT = new THREE.MeshStandardMaterial({ color: 0xc2a266, roughness: 0.
 // Silver wire. No metalness: the lit view has no environment for a metal to reflect, so it would go black.
 const LEG_MAT = new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.3, metalness: 0, emissive: 0x8a8884 });
 const PLATE_MAT = new THREE.MeshStandardMaterial({ color: 0x1e1e23, roughness: 0.9 });
+// A part that does not fit its bed: the alert's warn colour (--color-warn), so the two name one part.
+const OVER_MAT = new THREE.MeshStandardMaterial({ color: 0xc23c12, roughness: 0.7, metalness: 0 });
 
 /**
  * The two opening hoops, seated where they seat: `fukuroRange` is where the BODY ends — the opening —
@@ -298,7 +300,7 @@ function buildPrint(s: ViewportState, p: Design, { printRibs, bedW, bedD }: Pick
     // rotateZ turns the part within its own XY = the bed plane.
     if (pt.angle) pt.geo.rotateZ((pt.angle * Math.PI) / 180);
     pt.geo.computeBoundingBox();
-    const m = new THREE.Mesh(pt.geo, pt.mat);
+    const m = new THREE.Mesh(pt.geo, pt.fits ? pt.mat : OVER_MAT);
     m.rotation.x = -Math.PI / 2;
     // With rotation.x = -90°, local (x, y, z) → world (x, z, -y): bed y counts up from the plate's far
     // edge. Lift so the bottom z edge rests on the plate (the posts are centred on z, so a fixed 0.6

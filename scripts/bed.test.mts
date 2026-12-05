@@ -86,5 +86,17 @@ for (const preset of ["egg", "barrel", "hiramaru"]) {
   if (Math.abs(a[0] - b[0]) > 0.01 || Math.abs(a[1] - b[1]) > 0.01) bad(`${preset}: rib outline ${a} and solid ${b} differ`);
 }
 
+// ---- 5. The preview marks exactly the parts the warning names ----
+// A part that fits nowhere is drawn in the warn colour, square or diagonal — not at a near-miss 1°
+// or 89° that reads as a slip.
+for (const [preset, h, bed] of [["barrel", 300, 256], ["egg", 150, 100], ["egg", 400, 256], ["egg", 200, 256]] as const) {
+  const tag = `${preset} h${h} bed${bed}`;
+  const over = new Set(fig(design(preset, h), bed).overParts.map((x) => x.split(" ")[0]));
+  const shown = new Set(plates(design(preset, h), 1, bed).filter((x) => !x.fits).map((x) => x.label));
+  if ([...over].sort().join() !== [...shown].sort().join()) bad(`${tag}: warning names ${[...over]}, preview marks ${[...shown]}`);
+  for (const x of plates(design(preset, h), 1, bed))
+    if (!x.fits && x.angle % 45 !== 0) bad(`${tag}: ${x.label} does not fit and lies at ${x.angle}°`);
+}
+
 console.log(fail ? `\n${fail} FAIL` : "\n0 FAIL");
 process.exit(fail ? 1 : 0);
