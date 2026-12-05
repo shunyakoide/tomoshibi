@@ -1,16 +1,14 @@
 /**
  * What a press on the drawing WRITES; what the marks look like and where they sit is the
- * component's, and the clamps are `ui/pointEdit.ts`'s, this being its third surface.
+ * component's, and the edits themselves are `src/pts.ts`'s, this being their third surface.
  *
  * **A factory, not a hook, and deliberately not called `useSectionDrag`.** A `use` name invites
  * `useCallback`, and a memoized handler here would close over a stale design — least of all
  * `freezeMap`, whose whole job is to capture the mapping at pointerdown rather than at mount.
  */
-import { outerR } from "../../geometry.ts";
-import { LIMITS, spacedOK } from "../../config.ts";
 import { clamp } from "../../util.ts";
 import { CX, Y0 } from "./frame.ts";
-import { tBounds, clampR } from "../pointEdit.ts";
+import { movePt, insertAt, setHandle } from "../../pts.ts";
 import type React from "react";
 import type { EditMode } from "../pointEdit.ts";
 import type { Design, NumericDesignKey } from "../../types.ts";
@@ -125,56 +123,29 @@ export function sectionDrag(ctx: {
       if (!moved) return;
       if (editMode === "curve") return;   // in curve-adjust mode the point doesn't move (only the handles do)
       const c = f.toSvg(ev.clientX, ev.clientY);
-      setP((o) => {
-        if (!o.pts[i]) return o;   // the list shrank under a held ◇ (⌘Z, or a second finger's 削除)
-        const pts = o.pts.map((q) => ({ ...q }));
-        pts[i].r = clampR(start.r + (c.x - s0.x) / f.s, i === 0 || i === pts.length - 1);
-        pts[i].t = clamp(...tBounds(pts, i, o.height), start.t + (s0.y - c.y) / (H * f.s));
-        return { ...o, pts };
-      });
+      setP((o) => movePt(o, i, { r: start.r + (c.x - s0.x) / f.s, t: start.t + (s0.y - c.y) / (H * f.s) }));
     });
   };
 
-  // The "+" ghost is the midpoint between two control points, its radius read from `outerR` so the
-  // new point lands on the shape that is drawn.
+  // The "+" ghost is the midpoint between two control points. The ghost is hidden where no point
+  // fits (`SectionEditor`); `insertAt` is the guard behind it, because the affordance and the rule
+  // are not the same thing.
   const addAtT = (mt: number) => {
-    if (p.pts.length >= LIMITS.pts[1]) return;
-    // **And only where a point FITS.** `tBounds` lets two ◇ sit at exactly `T_GAP`, and the ghost is
-    // the plain midpoint of a pair, so on a tight pair it lands `T_GAP/2` from both — a list persist
-    // will not keep. `legalizePts` drops what is too close, and it dropped TWO: the new point and
-    // the neighbour it crowded, so a design came back from a save with a ◇ the maker had put there
-    // themselves missing. The ghost is hidden in the same case (`SectionEditor`); this is the guard
-    // behind it, because the affordance and the rule are not the same thing.
-    // **`spacedOK`, not a comparison of its own.** Whether this point survives is persist's answer,
-    // and an editor that asks the question a hair differently offers a ◇ the file then drops (or
-    // refuses one it would have kept). One predicate, asked here about the nearest neighbour.
-    const near = p.pts.reduce((d, q) => Math.min(d, Math.abs(q.t - mt)), Infinity);
-    if (!spacedOK(near)) return;
-    const r = clampR(outerR(p, mt));
-    // Sorted and located BEFORE the state write: a `setP` updater must be pure — React may run it
-    // twice — and calling `setSel` from inside one is a side effect however stable its value.
-    const pts = [...p.pts, { t: mt, r }].sort((a, b) => a.t - b.t);
-    setP((o) => ({ ...o, pts }));
-    setSel(pts.findIndex((q) => q.t === mt));
+    // Located BEFORE the state write: a `setP` updater must be pure — React may run it twice — and
+    // calling `setSel` from inside one is a side effect however stable its value.
+    const next = insertAt(p, mt);
+    if (next === p) return;
+    setP((o) => insertAt(o, mt));
+    setSel(next.pts.findIndex((q) => q.t === mt));
   };
 
-  // `ho` is the next-point side, `hi` the previous one. A smooth interior point mirrors the opposite
-  // side; corner and end points are independent per side.
   const beginDragHandle = (e: React.PointerEvent, i: number, which: "ho" | "hi") => {
     e.preventDefault();
     e.stopPropagation();
     const f = freezeMap();
     startDrag("h" + i + which, e.pointerId, (ev) => {
       const m = f.toModel(ev.clientX, ev.clientY);
-      setP((o) => {
-        if (!o.pts[i]) return o;   // as in beginDragPt
-        const pts = o.pts.map((q) => ({ ...q, ho: q.ho ? { ...q.ho } : undefined, hi: q.hi ? { ...q.hi } : undefined }));
-        const a = pts[i], dt = m.t - a.t, dr = m.r - a.r;
-        const mirror = !a.sharp && i > 0 && i < pts.length - 1;
-        if (which === "ho") { a.ho = { dt, dr }; if (mirror) a.hi = { dt: -dt, dr: -dr }; }
-        else { a.hi = { dt, dr }; if (mirror) a.ho = { dt: -dt, dr: -dr }; }
-        return { ...o, pts };
-      });
+      setP((o) => setHandle(o, i, which, m));
     });
   };
 

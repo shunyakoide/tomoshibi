@@ -3,7 +3,8 @@ import React from "react";
 import { LIMITS, OPENING_MIN } from "../config.ts";
 import { useT } from "./theme.ts";
 import { SectionLabel, NumInput, SegButton } from "./controls.tsx";
-import { pointOps, makeSetMode, clampR } from "./pointEdit.ts";
+import { makeSetMode } from "./pointEdit.ts";
+import { ptInfo, patchPt, setPtHeightMm, deletePt } from "../pts.ts";
 import type { EditMode } from "./pointEdit.ts";
 import type { Design } from "../types.ts";
 
@@ -16,27 +17,27 @@ export default function PointCard({ p, setP, sel, setSel, editMode, setEditMode 
   setEditMode: (m: EditMode) => void;
 }) {
   const t = useT();
-  const { pt, isEnd, canDelete, hRange, patch, setHeightMm, del } = pointOps(p, setP, sel, setSel);
+  const info = ptInfo(p, sel);
   const setMode = makeSetMode(setP, setEditMode);
 
   return (
     <div className="mb-20">
-      <SectionLabel title="選択中の点" hint={pt ? (isEnd ? "開口/首" : `#${sel! + 1}`) : undefined} />
-      {pt ? (
+      <SectionLabel title="選択中の点" hint={info ? (info.isEnd ? "開口/首" : `#${sel! + 1}`) : undefined} />
+      {info ? (
         <div className="rounded-lg border border-card-edge bg-card px-12 pt-12 pb-10">
           <div className="flex gap-6 mb-10">
             <SegButton label="✥ 点を動かす" active={editMode === "move"} onClick={() => setMode("move")} />
             <SegButton label="◠ カーブ調整" active={editMode === "curve"} onClick={() => setMode("curve")} />
           </div>
-          <NumInput label="半径" value={Math.round(pt.r)} min={isEnd ? OPENING_MIN : LIMITS.r[0]} max={LIMITS.r[1]}
-            onChange={(v) => patch({ r: clampR(v, isEnd) })} />
-          <NumInput label="高さ位置" value={Math.round(pt.t * p.height)} min={hRange[0]} max={hRange[1]}
-            onChange={setHeightMm} />
+          <NumInput label="半径" value={Math.round(info.pt.r)} min={info.isEnd ? OPENING_MIN : LIMITS.r[0]} max={LIMITS.r[1]}
+            onChange={(v) => setP((o) => patchPt(o, sel!, { r: v }))} />
+          <NumInput label="高さ位置" value={Math.round(info.pt.t * p.height)} min={info.hRange[0]} max={info.hRange[1]}
+            onChange={(mm) => setP((o) => setPtHeightMm(o, sel!, mm))} />
           <div className="flex gap-6 mt-4 mb-10">
-            <SegButton label="◇ なめらか" active={!pt.sharp} onClick={() => patch({ sharp: false })} />
-            <SegButton label="■ 角" active={!!pt.sharp} onClick={() => patch({ sharp: true })} />
+            <SegButton label="◇ なめらか" active={!info.pt.sharp} onClick={() => setP((o) => patchPt(o, sel!, { sharp: false }))} />
+            <SegButton label="■ 角" active={!!info.pt.sharp} onClick={() => setP((o) => patchPt(o, sel!, { sharp: true }))} />
           </div>
-          <button onClick={del} disabled={!canDelete}
+          <button onClick={() => { setP((o) => deletePt(o, sel!)); setSel(null); }} disabled={!info.canDelete}
             className="w-full p-9 rounded-md cursor-pointer bg-transparent text-warn
               border border-warn-4 font-sans text-base font-semibold enabled:hover:bg-warn-06
               disabled:text-faintest disabled:border-card-edge disabled:opacity-55

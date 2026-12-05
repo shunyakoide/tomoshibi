@@ -311,11 +311,11 @@ t("non-object JSON → null", P.parseImport("42") === null);
 // file it reads back are different shapes and the drawing moves under the user. Two surfaces used to
 // hand it points nothing had floored — deleting a ◇, and picking a preset, which is the first design
 // most makers will ever have — and a third handed it points too CLOSE TOGETHER, adding one.
-// `check:persist` is the only gate that can reach any of them: they live in `src/ui`, and plain node
-// cannot load a `.tsx`, which is why everything about a chip except its markup is a `.ts` of its own
+// The edits are plain `Design → Design` (`src/pts.ts`), so they are asked directly; plain node cannot
+// load a `.tsx`, which is why everything about a chip except its markup is a `.ts` of its own
 // (`ui/presetChip.ts` — the design a pick yields, the picture, and the lit state).
 {
-  const { pointOps, presetPts, presetHeight, neckFloor, tBounds } = await import("../src/ui/pointEdit.ts");
+  const { ptInfo, deletePt, insertAt, presetPts, presetHeight, neckFloor, tBounds } = await import("../src/pts.ts");
   const { spacedOK } = await import("../src/config.ts");
   const { presetMini, presetDesign, matchPreset } = await import("../src/ui/presetChip.ts");
   const { PRESETS } = await import("../src/config.ts");
@@ -326,10 +326,9 @@ t("non-object JSON → null", P.parseImport("42") === null);
   //    to 26 the next time the file was read.
   const p0: any = { ...DEFAULTS, pts: presetPts(PRESETS[0], DEFAULTS.height).map((q) => ({ ...q })) };
   p0.pts[p0.pts.length - 2].r = LIMITS.r[0];
-  let after: any = null;
-  const ops = pointOps(p0, (f: any) => { after = f(p0); }, p0.pts.length - 1, () => {});
-  t("an end ◇ is deletable at all (the guard is about the point COUNT)", ops.canDelete === true && ops.isEnd === true);
-  ops.del();
+  const info = ptInfo(p0, p0.pts.length - 1);
+  t("an end ◇ is deletable at all (the guard is about the point COUNT)", info?.canDelete === true && info.isEnd === true);
+  const after: any = deletePt(p0, p0.pts.length - 1);
   t(`delete an end ◇ → the new mouth is at or above ${OPENING_MIN}mm`,
     after.pts[after.pts.length - 1].r >= OPENING_MIN - 1e-6);
   t("delete an end ◇ → spacing still at or above T_GAP",
@@ -461,18 +460,11 @@ t("non-object JSON → null", P.parseImport("42") === null);
   //    pair, and `tBounds` lets a pair sit at exactly `T_GAP`, so on a tight pair the new point
   //    landed `T_GAP/2` from both — and `legalizePts` answered by dropping TWO of them, the new one
   //    and the neighbour it crowded. A design came back from a save with a ◇ the maker had put there
-  //    themselves missing. `sectionDrag` is reachable here because `addAtT` touches no DOM (the
-  //    `svgRef` is only read inside a drag).
-  const { sectionDrag } = await import("../src/ui/section/drag.ts");
+  //    themselves missing.
   const addAt = (pts: any[], mt: number) => {
-    let out: any = null;
     const design: any = { ...DEFAULTS, pts };
-    sectionDrag({
-      p: design, setP: (f: any) => { out = typeof f === "function" ? f(design) : f; },
-      setDrag: () => {}, setSel: () => {}, editMode: "move",
-      svgRef: { current: null } as any, s: 1,
-    }).addAtT(mt);
-    return out;
+    const out = insertAt(design, mt);
+    return out === design ? null : out;
   };
   // A pair at exactly T_GAP: there is no room for a midpoint, so the add is refused outright.
   const tight = [{ t: 0.075, r: 74 }, { t: 0.28, r: 94 }, { t: 0.28 + T_GAP, r: 90 }, { t: 0.925, r: 26 }];
@@ -500,6 +492,68 @@ t("non-object JSON → null", P.parseImport("42") === null);
       r3.p.pts.length === added.pts.length
       && r3.p.pts.every((q: any, i: number) => Math.abs(q.t - added.pts[i].t) < 1e-6));
   }
+}
+
+// ---- every edit of a ◇ keeps every rule, in any order ----
+// The edits are `Design → Design`, so they can be fuzzed: random sequences of them on random legal
+// designs, including indexes the list no longer has (a ◇ held while ⌘Z or a second finger's 削除
+// shrank the list). After every step the design must be one the editor could have drawn and persist
+// hands back unchanged. Seeded, so a failure is the same failure on the next run.
+{
+  const X = await import("../src/pts.ts");
+  const { PRESETS, spacedOK } = await import("../src/config.ts");
+  let seed = 0x5eed;
+  const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let z = Math.imul(seed ^ (seed >>> 15), 1 | seed); z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z; return ((z ^ (z >>> 14)) >>> 0) / 4294967296; };
+  const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)];
+  const between = (a: number, b: number) => a + rnd() * (b - a);
+  const broken = (d: any): string | null => {
+    const n = d.pts.length, h = d.height, q = d.pts;
+    if (n < LIMITS.pts[0] || n > LIMITS.pts[1]) return `${n} points`;
+    for (let i = 1; i < n; i++) if (!spacedOK(q[i].t - q[i - 1].t)) return `gap #${i - 1}-#${i} ${(q[i].t - q[i - 1].t).toExponential(3)}`;
+    if (q[0].t * h < NECK_MIN - 1e-9 || (1 - q[n - 1].t) * h < NECK_MIN - 1e-9) return "neck under NECK_MIN";
+    if (q[0].r < OPENING_MIN - 1e-9 || q[n - 1].r < OPENING_MIN - 1e-9) return "mouth under OPENING_MIN";
+    if (q.some((p: any) => p.r < LIMITS.r[0] - 1e-9 || p.r > LIMITS.r[1] + 1e-9)) return "radius outside LIMITS.r";
+    return null;
+  };
+  type Op = { name: string; run: (d: any, i: number) => any };
+  const ops: Op[] = [
+    { name: "movePt", run: (d, i) => X.movePt(d, i, { t: between(-0.2, 1.2), r: between(-50, LIMITS.r[1] + 100) }) },
+    { name: "patchPt r", run: (d, i) => X.patchPt(d, i, { r: between(-50, LIMITS.r[1] + 100) }) },
+    { name: "patchPt sharp", run: (d, i) => X.patchPt(d, i, { sharp: rnd() < 0.5 }) },
+    { name: "setPtHeightMm", run: (d, i) => X.setPtHeightMm(d, i, between(-100, d.height + 100)) },
+    { name: "deletePt", run: (d, i) => X.deletePt(d, i) },
+    // Half at a pair's midpoint (what the ghost offers), half anywhere (what nothing should take).
+    { name: "insertAt", run: (d, i) => X.insertAt(d, rnd() < 0.5 && d.pts[i] && d.pts[i + 1] ? (d.pts[i].t + d.pts[i + 1].t) / 2 : between(-0.1, 1.1)) },
+    { name: "setHandle", run: (d, i) => X.setHandle(d, i, pick(["ho", "hi"] as const), { t: between(0, 1), r: between(0, 300) }) },
+    { name: "bakeHandles", run: (d) => X.bakeHandles(d) },
+  ];
+  const changed = new Map<string, number>(ops.map((o) => [o.name, 0]));
+  const fails: string[] = [];
+  let staleKept = true, steps = 0;
+  for (let run = 0; run < 400 && fails.length < 5; run++) {
+    const pr = pick(PRESETS);
+    const h0 = Math.round(between(LIMITS.height[0], LIMITS.height[1]));
+    const H = X.presetHeight(pr, h0);
+    let d: any = { ...DEFAULTS, height: H, pts: X.presetPts(pr, h0) };
+    for (let k = 0; k < 40; k++) {
+      const op = pick(ops);
+      const i = Math.floor(between(-1, d.pts.length + 2));
+      const next = op.run(d, i);
+      steps++;
+      if (op.name !== "insertAt" && op.name !== "bakeHandles" && !d.pts[i] && next !== d) staleKept = false;
+      if (next !== d) changed.set(op.name, changed.get(op.name)! + 1);
+      const why = broken(next);
+      if (why) { fails.push(`${op.name}(#${i}) on ${pr.name} h${H}: ${why}`); break; }
+      d = next;
+    }
+    save({ p: d, bedW: 256, bedD: 256, printRibs: 1 });
+    const back = load().p.pts;
+    if (back.length !== d.pts.length || !back.every((q: any, j: number) => Math.abs(q.t - d.pts[j].t) < 1e-9 && Math.abs(q.r - d.pts[j].r) < 1e-9))
+      fails.push(`run ${run}: a save and reload moved the edited shape`);
+  }
+  t(`${steps} random edits keep every rule (spacing, necks, mouths, radii, count)`, fails.length === 0 || fails.join("; "));
+  t("an index the list no longer has changes nothing", staleKept);
+  t("every edit was exercised", [...changed].every(([, n]) => n > 0) || JSON.stringify(Object.fromEntries(changed)));
 }
 
 // ---- The state a first visit opens on is the state a reload gives back ----

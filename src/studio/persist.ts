@@ -10,7 +10,7 @@
 import { DEFAULTS, LIMITS, spacedOK } from "../config.ts";
 import { maxBoards, WASHI_SIDE, WASHI_END } from "../geometry.ts";
 import { clamp } from "../util.ts";
-import { silhouetteFloors } from "../ui/pointEdit.ts";
+import { silhouetteFloors } from "../pts.ts";
 import type { Design, NumericDesignKey, Pt, Route } from "../types.ts";
 
 /**

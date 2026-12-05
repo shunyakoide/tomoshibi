@@ -21,7 +21,7 @@ import os from "node:os";
 import * as G from "../src/geometry.ts";
 import { printParts } from "../src/parts.ts";
 import { PRESETS, DEFAULTS, LIMITS, T_GAP } from "../src/config.ts";
-import { neckFloor } from "../src/ui/pointEdit.ts";
+import { neckFloor } from "../src/pts.ts";
 import { paperP } from "../src/papercraft.ts";   // the cardboard route's own design: the hoop there is bent wire
 import type { Design, Pt } from "../src/types.ts";
 

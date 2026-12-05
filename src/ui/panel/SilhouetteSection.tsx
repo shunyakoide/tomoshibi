@@ -1,7 +1,7 @@
 /** The one shape row that is a slider rather than a ◇ on the drawing: the body's height. */
 import { ScrubRow, SectionLabel, type DragState } from "../controls.tsx";
 import { SIL_ROWS } from "../../config.ts";
-import { silhouetteFloors } from "../pointEdit.ts";
+import { silhouetteFloors } from "../../pts.ts";
 import type { Design } from "../../types.ts";
 
 export default function SilhouetteSection({ p, setP, drag, setDrag }: {
