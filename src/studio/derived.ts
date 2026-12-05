@@ -22,79 +22,95 @@ import { LIMITS } from "../config.ts";
 import type { T } from "../i18n.ts";
 import type { Design, Route } from "../types.ts";
 
-export type Figures = ReturnType<typeof useFigures>;
+export type Figures = ReturnType<typeof figures>;
 /** A warning line, and usually a "→ do this instead" under it. */
 export type AlertItem = { key: string; head: string; hint?: string };
-
-export function useFigures(p: Design, m: {
+type Machine = {
   bedW: number; bedD: number; matT: number; route: Route;
   washiSide: number; washiEnd: number; t: T;
-}) {
-  const { bedW, bedD, matT, route, washiSide, washiEnd, t } = m;
+};
 
-  const maxDia = Math.round(maxRadius(p) * 2);
-  // The mold this route actually makes: on cardboard `paperP`, not the design on screen, since thick
-  // material sets the board thickness and can clamp the rib count. The washi panel is one rib-to-rib
-  // bay wide, so it must be cut for that mold — as must the pull-out check further down.
-  const moldSrc = useMemo(() => (route === "paper" ? paperP(p, matT) : p), [route, p, matT]);
+// The mold this route actually makes: on cardboard `paperP`, not the design on screen, since thick
+// material sets the board thickness and can clamp the rib count. The washi panel is one rib-to-rib
+// bay wide, so it must be cut for that mold — as must the pull-out check further down.
+const moldOf = (p: Design, route: Route, matT: number) => (route === "paper" ? paperP(p, matT) : p);
+
+// Real footprint of every printed part. Actual bounding boxes rather than "rib along depth, base
+// along width", which broke on non-square (W≠D) beds: the fit test can then use a 90° turn or a
+// diagonal tilt, per part. One rib stands for all of them.
+const bedFitOf = (p: Design) => printParts(p, [0]).map((x) => {
+  x.geo.computeBoundingBox();
+  const b = x.geo.boundingBox!;
+  return { key: x.key, label: x.label, dim: [b.max.x - b.min.x, b.max.y - b.min.y] as [number, number] };
+});
+type BedFit = ReturnType<typeof bedFitOf>;
+const dimOf = (bedFit: BedFit, key: PartKey) => bedFit.find((x) => x.key === key)!.dim;
+
+// Tallest body at which BOTH length-driven parts still fit (usually the rib: wider than the base,
+// so it hits the diagonal limit sooner). Widths don't depend on height, so heights are tested
+// without rebuilding geometry, and fit is monotonic in height — walk up, stop at the first miss.
+function heightLimitOf(p: Design, bedFit: BedFit, bedW: number, bedD: number) {
+  const ribW = Math.min(...dimOf(bedFit, "rib")), baseW = Math.min(...dimOf(bedFit, "board"));
+  const baseConst = Math.round(standBoardLength(p) - p.height);   // base length minus height
+  // 0 = no height fits at all: the parts are too WIDE, and the hint then stays away rather than
+  // telling someone to shrink a body that was never the problem. (Seeded with the minimum it read
+  // "→ reduce to 60mm" for a ⌀1.1m design.)
+  let limit = 0;
+  for (let h = LIMITS.height[0]; h <= LIMITS.height[1]; h++) {
+    if (!fitOnBed([ribW, h + 2 * p.tabLen], bedW, bedD).fits || !fitOnBed([baseW, h + baseConst], bedW, bedD).fits) break;
+    limit = h;
+  }
+  return limit;
+}
+
+// The cardboard counterpart to the bed-overflow check. Deliberately NOT limited to the print view:
+// every way out of it (fewer ribs, thinner material, a wider opening) is a control you reach for
+// while designing. What it still reports is the rib-count clamp; the koma wall it used to warn about
+// is now the GEOMETRY's promise (see `buildAlerts`).
+const fitOf = (p: Design, route: Route, matT: number) => (route === "paper" ? paperFit(p, matT) : null);
+
+type Heavy = {
+  moldSrc: Design; washiOpts: { side: number; end: number };
+  washiG: ReturnType<typeof washiGore>; legsFit: ReturnType<typeof ringLegsFit>;
+  bedFit: BedFit; heightLimit: number; fit: ReturnType<typeof fitOf>;
+  overSheet: ReturnType<typeof templateOverflow>; pull: ReturnType<typeof ribPullFit>;
+};
+
+/** The figures without React, for the checks. `useFigures` is the same thing with its memo boundaries. */
+export function figures(p: Design, m: Machine) {
+  const moldSrc = moldOf(p, m.route, m.matT);
+  const washiOpts = { side: m.washiSide, end: m.washiEnd };
+  const bedFit = bedFitOf(p);
+  return assemble(p, m, {
+    moldSrc, washiOpts, bedFit,
+    washiG: washiGore(moldSrc, washiOpts),
+    legsFit: ringLegsFit(p),
+    heightLimit: heightLimitOf(p, bedFit, m.bedW, m.bedD),
+    fit: fitOf(p, m.route, m.matT),
+    overSheet: templateOverflow(p, m.matT, washiOpts, m.route, m.t),
+    pull: ribPullFit(moldSrc),
+  });
+}
+
+export function useFigures(p: Design, m: Machine) {
+  const { bedW, bedD, matT, route, washiSide, washiEnd, t } = m;
+  const moldSrc = useMemo(() => moldOf(p, route, matT), [route, p, matT]);
+  // Stable identity, so the preview's memo isn't invalidated by every unrelated render.
+  const washiOpts = useMemo(() => ({ side: washiSide, end: washiEnd }), [washiSide, washiEnd]);
   // Washi panel figures for the readout. A 0.5mm meridian sweep, so memoized (dragging re-renders
   // constantly).
   // `moldSrc`, NOT `p`: the panel the readout describes has to be the panel the PDF cuts, and
   // `downloadPaperKit` has always passed `moldSrc`. Reading `p` here made the two disagree the
   // moment `maxBoards` clamped the count — at matT 8 the screen said 80x223 x8 while the file in
   // the ZIP was 124x223 x5, understating the width by 55%.
-  const washiG = useMemo(() => washiGore(moldSrc, { side: washiSide, end: washiEnd }), [moldSrc, washiSide, washiEnd]);
+  const washiG = useMemo(() => washiGore(moldSrc, washiOpts), [moldSrc, washiOpts]);
   // Whether this opening has room for the sockets at all — asked apart from the checkbox, so the
   // panel can say "they will not fit here" without saying it to someone who turned them off. The
   // function the geometry reads, so the two cannot disagree.
   const legsFit = useMemo(() => ringLegsFit(p), [p]);
-  // Opening radii, informational only: ribs come out by removing a koma and tilting them, so
-  // "opening ≥ rib width" would not decide whether they clear. `ribPullFit` does, with its own alert.
-  const topOpen = Math.round(outerR(p, 1));
-  const botOpen = Math.round(outerR(p, 0));
-
-  // Real footprint of every printed part (rebuilt only when the design changes). Actual bounding
-  // boxes rather than "rib along depth, base along width", which broke on non-square (W≠D) beds: the
-  // fit test can then use a 90° turn or a diagonal tilt, per part. One rib stands for all of them.
-  const bedFit = useMemo(() => printParts(p, [0]).map((x) => {
-    x.geo.computeBoundingBox();
-    const b = x.geo.boundingBox!;
-    return { key: x.key, label: x.label, dim: [b.max.x - b.min.x, b.max.y - b.min.y] as [number, number] };
-  }), [p]);
-  const dimOf = (key: PartKey) => bedFit.find((x) => x.key === key)!.dim;
-  // One line per name: the two rings are one 「開口リング」, quoted at the larger overhang.
-  const over = new Map<string, number>();
-  for (const x of bedFit) if (!fitOnBed(x.dim, bedW, bedD).fits) over.set(x.label, Math.max(over.get(x.label) ?? 0, ...x.dim));
-  const overParts = [...over].map(([name, n]) => t("{name} {n}mm", { name: t(name), n: Math.round(n) }));
-  const rib = dimOf("rib"), base = dimOf("board");
-  const ribFits = fitOnBed(rib, bedW, bedD).fits;
-  const ribLen = Math.round(Math.max(...rib));   // rib overall length, for the summary
-  const ribBaseOver = !ribFits || !fitOnBed(base, bedW, bedD).fits;
-  // Tallest body at which BOTH length-driven parts still fit (usually the rib: wider than the base,
-  // so it hits the diagonal limit sooner). Widths don't depend on height, so heights are tested
-  // without rebuilding geometry, and fit is monotonic in height — walk up, stop at the first miss.
-  const heightLimit = useMemo(() => {
-    const ribW = Math.min(...rib), baseW = Math.min(...base);
-    const baseConst = Math.round(standBoardLength(p) - p.height);   // base length minus height
-    // 0 = no height fits at all: the parts are too WIDE, and the hint then stays away rather than
-    // telling someone to shrink a body that was never the problem. (Seeded with the minimum it read
-    // "→ reduce to 60mm" for a ⌀1.1m design.)
-
-    let limit = 0;
-    for (let h = LIMITS.height[0]; h <= LIMITS.height[1]; h++) {
-      if (!fitOnBed([ribW, h + 2 * p.tabLen], bedW, bedD).fits || !fitOnBed([baseW, h + baseConst], bedW, bedD).fits) break;
-      limit = h;
-    }
-    return limit;
-  }, [rib, base, p, bedW, bedD]);
-
-  // The cardboard counterpart to the bed-overflow check. Cheap enough to run every render, and
-  // deliberately NOT limited to the print view: every way out of it (fewer ribs, thinner material, a
-  // wider opening) is a control you reach for while designing. What it still reports is the rib-count
-  // clamp; the koma wall it used to warn about is now the GEOMETRY's promise (see `buildAlerts`).
-  const fit = useMemo(() => (route === "paper" ? paperFit(p, matT) : null), [route, p, matT]);
-  // Stable identity, so the preview's memo isn't invalidated by every unrelated render.
-  const washiOpts = useMemo(() => ({ side: washiSide, end: washiEnd }), [washiSide, washiEnd]);
+  const bedFit = useMemo(() => bedFitOf(p), [p]);
+  const heightLimit = useMemo(() => heightLimitOf(p, bedFit, bedW, bedD), [p, bedFit, bedW, bedD]);
+  const fit = useMemo(() => fitOf(p, route, matT), [route, p, matT]);
   // Parts of the templates this route ships that are wider than A4's content column. The layout
   // clips them away rather than continuing them sideways, so without this nobody finds out until
   // they hold the sheet: a clip is the one fault a preview does not announce, the sheet looking
@@ -104,13 +120,33 @@ export function useFigures(p: Design, m: {
   // the shade, and nothing else notices: every part prints, fits the bed and is watertight. Not a
   // route question — a cardboard mold leaves by the same hole.
   const pull = useMemo(() => ribPullFit(moldSrc), [moldSrc]);
+  return assemble(p, m, { moldSrc, washiOpts, washiG, legsFit, bedFit, heightLimit, fit, overSheet, pull });
+}
+
+// The cheap rest, run every render.
+function assemble(p: Design, m: Machine, h: Heavy) {
+  const { bedW, bedD, route, t } = m;
+  const { bedFit, moldSrc } = h;
+  const maxDia = Math.round(maxRadius(p) * 2);
+  // Opening radii, informational only: ribs come out by removing a koma and tilting them, so
+  // "opening ≥ rib width" would not decide whether they clear. `ribPullFit` does, with its own alert.
+  const topOpen = Math.round(outerR(p, 1));
+  const botOpen = Math.round(outerR(p, 0));
+  // One line per name: the two rings are one 「開口リング」, quoted at the larger overhang.
+  const over = new Map<string, number>();
+  for (const x of bedFit) if (!fitOnBed(x.dim, bedW, bedD).fits) over.set(x.label, Math.max(over.get(x.label) ?? 0, ...x.dim));
+  const overParts = [...over].map(([name, n]) => t("{name} {n}mm", { name: t(name), n: Math.round(n) }));
+  const rib = dimOf(bedFit, "rib"), base = dimOf(bedFit, "board");
+  const ribFits = fitOnBed(rib, bedW, bedD).fits;
+  const ribLen = Math.round(Math.max(...rib));   // rib overall length, for the summary
+  const ribBaseOver = !ribFits || !fitOnBed(base, bedW, bedD).fits;
   // Board left where a rib passes the narrower mouth — cardboard only: on the 3D route the hub is not
   // sized from the material and this never binds.
   const mouthBand = route === "paper" ? ribMouthBand(moldSrc) : null;
-
   return {
-    maxDia, washiG, legsFit, topOpen, botOpen, overParts,
-    ribFits, ribLen, ribBaseOver, heightLimit, fit, washiOpts, moldSrc, pull, overSheet, mouthBand,
+    maxDia, washiG: h.washiG, legsFit: h.legsFit, topOpen, botOpen, overParts,
+    ribFits, ribLen, ribBaseOver, heightLimit: h.heightLimit, fit: h.fit, washiOpts: h.washiOpts, moldSrc,
+    pull: h.pull, overSheet: h.overSheet, mouthBand,
   };
 }
 
