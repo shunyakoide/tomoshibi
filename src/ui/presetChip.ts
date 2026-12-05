@@ -20,7 +20,7 @@
  */
 import { outerR } from "../geometry.ts";
 import { PRESETS } from "../config.ts";
-import { presetPts, presetHeight } from "./pointEdit.ts";
+import { presetPts, presetHeight } from "../pts.ts";
 import type { Preset } from "../config.ts";
 import type { Design, Pt } from "../types.ts";
 
