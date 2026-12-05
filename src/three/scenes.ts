@@ -7,6 +7,7 @@ import {
 import { fitOnBed } from "../bed.ts";
 import { printParts, printedRibs, ribRange, type PartKey } from "../parts.ts";
 import { ribGeo } from "./figures/mold.ts";
+import { BUILD_ROUTES } from "../buildRoute.ts";
 import { higoGeometries } from "./higo.ts";
 import type { ViewportHandle, ViewportState } from "./viewport.ts";
 import type { Design, Route } from "../types.ts";
@@ -373,7 +374,8 @@ export function buildScene(s: ViewportHandle, { p, view, viewChanged, printRibs,
   }
   // Two views draw no 3D and are documents over this canvas: the section editor, and the cardboard
   // route's print view (PagePreview shows the template's own A4 pages).
-  if (view === "2d" || (view === "print" && route === "paper")) {
+  const { printed } = BUILD_ROUTES[route];
+  if (view === "2d" || (view === "print" && !printed)) {
     // Hand the canvas back BLANK: the dark-room sky, the bloom pass and the grid/contact shadow
     // are state on objects outliving the group, so the previous view showed through the document.
     s.scene.background = null;
@@ -402,6 +404,6 @@ export function buildScene(s: ViewportHandle, { p, view, viewChanged, printRibs,
   s.bloomPass.enabled = false;   // the lit builder turns it back on
 
   if (view === "lit") buildLit(s, p, viewChanged);
-  else if (view === "mold") buildMold(s, p, viewChanged, route !== "paper");
+  else if (view === "mold") buildMold(s, p, viewChanged, printed);
   else buildPrint(s, p, { printRibs, bedW, bedD });
 }

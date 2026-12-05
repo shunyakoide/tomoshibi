@@ -23,8 +23,8 @@ import type { WashiOpts } from "../geometry.ts";
 
 export default function PagePreview({ p, matT, mold, washiOpts }: {
   p: Design; matT: number;
-  /** The mold this route MAKES (`paperP`'s). The washi panel is one rib-to-rib bay wide, so it must
-   *  be cut for the possibly-clamped rib count — the same design `downloadPaperKit` hands `washiPDF`. */
+  /** The mold this route MAKES (`BuildRoute.mold`). The washi panel is one rib-to-rib bay wide, so it
+   *  must be cut for the possibly-clamped rib count — the same design the ZIP's washi PDF is cut for. */
   mold: Design;
   washiOpts: WashiOpts;
 }) {
