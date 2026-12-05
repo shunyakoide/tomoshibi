@@ -24,6 +24,10 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
+/* Tailwind reads every word in src/ as a possible class, so prose and code ("ring", "outline",
+   "container") produced utilities nothing renders. check:style fails if one of these is ever used. */
+@source not inline("collapse container contents filter grow invisible outline resize ring shrink table transform transition visible");
+
 
 @theme {
   --spacing: 1px;                 /* see above: the number IS the pixels */
