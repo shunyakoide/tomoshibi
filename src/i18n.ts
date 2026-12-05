@@ -143,6 +143,7 @@ const EN: Record<string, string> = {
     "No room for leg sockets at this opening (the bottom ring stays a plain ring). A wider opening will fit them.",
   "{parts} がベッド {w}×{d}mm を超過": "{parts} exceeds the {w}×{d}mm bed",
   "→ 火袋の高さを {h}mm 以下に": "→ Reduce body height to {h}mm or less",
+  "→ 火袋の高さを {h}mm 以下に({parts} は高さでは直りません)": "→ Reduce body height to {h}mm or less (height does not shrink the {parts})",
   "開口ぎわの羽根板が {b}mm — 段の間隔より細く、爪もこの幅になります": "Only {b}mm of board where a rib passes the opening — narrower than one flute, and that is the tab's width too",
   "→ 薄い材料にする / 羽根板を減らす / 断面図で開口を広げる": "→ use thinner material / fewer ribs / widen the opening in the section view",
   "羽根板を {n} 枚に減らして型紙にしています": "The template is cut for {n} ribs, not the count in the editor",

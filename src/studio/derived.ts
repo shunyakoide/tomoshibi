@@ -51,7 +51,7 @@ const dimOf = (bedFit: BedFit, key: PartKey) => bedFit.find((x) => x.key === key
 // without rebuilding geometry, and fit is monotonic in height — walk up, stop at the first miss.
 function heightLimitOf(p: Design, bedFit: BedFit, bedW: number, bedD: number) {
   const ribW = Math.min(...dimOf(bedFit, "rib")), baseW = Math.min(...dimOf(bedFit, "board"));
-  const baseConst = Math.round(standBoardLength(p) - p.height);   // base length minus height
+  const baseConst = standBoardLength(p) - p.height;   // base length minus height; unrounded, or the limit lands 1mm over
   // 0 = no height fits at all: the parts are too WIDE, and the hint then stays away rather than
   // telling someone to shrink a body that was never the problem. (Seeded with the minimum it read
   // "→ reduce to 60mm" for a ⌀1.1m design.)
@@ -134,7 +134,11 @@ function assemble(p: Design, m: Machine, h: Heavy) {
   const botOpen = Math.round(outerR(p, 0));
   // One line per name: the two rings are one 「開口リング」, quoted at the larger overhang.
   const over = new Map<string, number>();
-  for (const x of bedFit) if (!fitOnBed(x.dim, bedW, bedD).fits) over.set(x.label, Math.max(over.get(x.label) ?? 0, ...x.dim));
+  const fixedOver = new Set<string>();   // overflowing parts a lower body does not shorten
+  for (const x of bedFit) if (!fitOnBed(x.dim, bedW, bedD).fits) {
+    over.set(x.label, Math.max(over.get(x.label) ?? 0, ...x.dim));
+    if (x.key !== "rib" && x.key !== "board") fixedOver.add(t(x.label));
+  }
   const overParts = [...over].map(([name, n]) => t("{name} {n}mm", { name: t(name), n: Math.round(n) }));
   const rib = dimOf(bedFit, "rib"), base = dimOf(bedFit, "board");
   const ribFits = fitOnBed(rib, bedW, bedD).fits;
@@ -144,7 +148,7 @@ function assemble(p: Design, m: Machine, h: Heavy) {
   // sized from the material and this never binds.
   const mouthBand = BUILD_ROUTES[route].printed ? null : ribMouthBand(moldSrc);
   return {
-    maxDia, washiG: h.washiG, legsFit: h.legsFit, topOpen, botOpen, overParts,
+    maxDia, washiG: h.washiG, legsFit: h.legsFit, topOpen, botOpen, overParts, fixedOver: [...fixedOver],
     ribFits, ribLen, ribBaseOver, heightLimit: h.heightLimit, fit: h.fit, washiOpts: h.washiOpts, moldSrc,
     pull: h.pull, overSheet: h.overSheet, mouthBand,
   };
@@ -174,9 +178,13 @@ export function buildAlerts(f: Figures, a: {
     key: "bed",
     head: t("{parts} がベッド {w}×{d}mm を超過", { parts: f.overParts.join(" · "), w: bedW, d: bedD }),
     // The height hint applies only to the length-driven parts (rib / base): skip it when only a
-    // height-independent part (ring / koma / post) overflows, or when no height is small enough.
+    // height-independent part (ring / koma / post) overflows, or when no height is small enough. When
+    // one of those overflows too, the hint says so, or following it leaves the warning standing.
     hint: f.ribBaseOver && f.heightLimit >= LIMITS.height[0]
-      ? t("→ 火袋の高さを {h}mm 以下に", { h: f.heightLimit }) : undefined,
+      ? f.fixedOver.length
+        ? t("→ 火袋の高さを {h}mm 以下に({parts} は高さでは直りません)", { h: f.heightLimit, parts: f.fixedOver.join(" · ") })
+        : t("→ 火袋の高さを {h}mm 以下に", { h: f.heightLimit })
+      : undefined,
   });
   // **There was a koma-wall alert here and it could not fire.** Thick material used to eat the wall
   // between two notches until it would tear when hand-cut, and this warned at half the thickness.
