@@ -524,5 +524,29 @@ t("non-object JSON → null", P.parseImport("42") === null);
   t("a fresh state lights the chip it is the shape of", matchPreset(FRESH.p) !== null);
 }
 
+// ---- every warning can fire, and a fresh state fires none ----
+// A warning that cannot fire is the same lie as a gate that passes on anything (`buildAlerts`'
+// removed koma-wall alert). One design per key; a key added to `buildAlerts` belongs in this list.
+{
+  const { figures, buildAlerts } = await import("../src/studio/derived.ts");
+  const { makeT } = await import("../src/i18n.ts");
+  const { PRESETS } = await import("../src/config.ts");
+  const tr = makeT("ja");
+  const preset = (key: string) => PRESETS.find((x) => x.key === key)!;
+  const keys = (s: SavedState) => buildAlerts(figures(s.p, { ...s, t: tr }),
+    { isLit: false, bedRules: s.route === "stl", bedW: s.bedW, bedD: s.bedD, t: tr }).map((a) => a.key);
+  const paper = (p: Partial<SavedState["p"]>, matT = FRESH.matT): SavedState => ({ ...FRESH, route: "paper", matT, p: { ...FRESH.p, ...p } });
+  const cases: [string, SavedState][] = [
+    ["bed", { ...FRESH, bedW: 120, bedD: 120 }],
+    ["ribs", paper(preset("egg"), 10)],
+    ["mouth", paper({ ...preset("barrel"), boards: 16 }, 10)],
+    ["sheet", paper({ pts: FRESH.p.pts.map((q) => ({ ...q, r: q.r * 2 })) })],
+    ["pull", paper(preset("hiramaru"))],
+  ];
+  for (const [key, s] of cases) t(`the "${key}" alert fires for its design`, keys(s).includes(key));
+  for (const route of ["stl", "paper"] as const)
+    t(`a fresh state on the ${route} route raises no alert`, keys({ ...FRESH, route }).length === 0);
+}
+
 console.log(`\n=== ${pass} pass / ${fail} fail ===`);
 process.exit(fail ? 1 : 0);
