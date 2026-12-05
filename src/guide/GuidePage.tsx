@@ -33,10 +33,11 @@ import type { Route } from "../types.ts";
    ground — radius, padding, the print rules — sits in the same string as the colours. */
 const CARD = "bg-card border border-card-edge rounded-2xl pt-10 px-12 pb-12 "
   + "print:[break-inside:avoid] print:shadow-none";
-const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:auto-phrase] "
+/** The full-page overlay and its close button, shared with the notes pages. */
+export const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:auto-phrase] "
   + "print:static print:overflow-visible print:bg-card";
-const CLOSE = "fixed top-12 right-16 z-1 w-36 h-36 p-0 flex items-center justify-center "
-  + "bg-panel border-none border-[currentColor] rounded-full cursor-pointer font-sans text-2xl leading-none text-faint "
+export const CLOSE = "fixed top-12 right-16 z-1 w-36 h-36 p-0 flex items-center justify-center "
+  + "bg-panel border-none rounded-full cursor-pointer font-sans text-2xl leading-none text-faint "
   + "shadow-edge hover:bg-card hover:text-text print:hidden";
 const COLUMN = "max-w-860 mx-auto pt-30 px-24 pb-72 max-narrow:pt-26 max-narrow:px-14 max-narrow:pb-40 "
   + "print:max-w-none print:p-0";
