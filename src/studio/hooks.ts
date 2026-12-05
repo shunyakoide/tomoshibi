@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { saveState } from "./persist.ts";
 import { makeT, loadLang, saveLang } from "../i18n.ts";
 import { currentRoute, routeHref } from "./route.ts";
+import { NARROW } from "../ui/theme.ts";
 import type { SavedState } from "./persist.ts";
 import type { Lang, T } from "../i18n.ts";
 import type { PageRoute } from "./route.ts";
@@ -99,12 +100,13 @@ export function useAutosave(state: SavedState): void {
 }
 
 /**
- * True while the window is narrower than `px` — the app then stacks the viewport above the
- * inspector. useSyncExternalStore rather than a resize listener plus useState: the first render
+ * True while the window is narrower than `NARROW` — the app then stacks the viewport above the
+ * inspector. The same query as Tailwind's `max-narrow:`, so CSS and React switch at the same width.
+ * useSyncExternalStore rather than a resize listener plus useState: the first render
  * already has the right answer, so a phone never paints the wide layout for a frame first.
  */
-export function useNarrow(px = 860): boolean {
-  const query = `(max-width: ${px - 1}px)`;
+export function useNarrow(): boolean {
+  const query = `(width < ${NARROW})`;
   const subscribe = useCallback((cb: () => void) => {
     const mq = window.matchMedia(query);
     mq.addEventListener("change", cb);

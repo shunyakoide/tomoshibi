@@ -16,17 +16,17 @@ const ROUTES: [Route, string][] = [["stl", "3Dプリント"], ["paper", "段ボ�
 // PagePreview's `pt-124` clears the LOWER of these two rows (62 plus the row's own height), so a
 // tab's padding or font size moves that number too.
 const CHIP_BOX = "absolute left-16 flex gap-2 p-4 rounded-lg border backdrop-blur-[6px] "
-  + "shadow-[0_2px_10px_rgba(59,52,43,0.07)]";
+  + "shadow-chip";
 // No ink of its own: the unpressed colour is INHERITED from the chip box, which takes it from
 // `chipStyle` along with the ground it sits on. Hardcoding it here meant the two moved apart — the
 // box went dark in the lit view while the text stayed the light view's brown, at 3.3:1.
 const TAB_BOX = "px-14 py-7 border-0 rounded-sm cursor-pointer transition-all duration-150 "
-  + "bg-transparent text-[color:inherit] font-sans text-base font-medium aria-pressed:font-bold ";
+  + "bg-transparent text-inherit font-sans text-base font-medium aria-pressed:font-bold ";
 // Filled accent for the view (where you ARE), a tinted outline for the route (a setting) — the same
 // split the phone's two selects make. Two filled rows stacked read as two places to be.
-const TAB_SKIN = TAB_BOX + "aria-pressed:bg-accent aria-pressed:text-[#fff]";
+const TAB_SKIN = TAB_BOX + "aria-pressed:bg-accent aria-pressed:text-on-accent";
 const ROUTE_TAB_SKIN = TAB_BOX + "aria-pressed:bg-accent-08 aria-pressed:text-head "
-  + "aria-pressed:shadow-[inset_0_0_0_1px_var(--color-accent-45)]";
+  + "aria-pressed:shadow-inset-accent";
 
 /** Wide: two rows of chips floating over the canvas. */
 export function ViewChips({ view, setView, route, setRoute, isLit }: {
@@ -60,12 +60,12 @@ export function ViewChips({ view, setView, route, setRoute, isLit }: {
 // hand-rolled, with the keyboard and the screen reader already correct. Only the closed state is styled.
 const SELECT = "appearance-none [-webkit-appearance:none] min-h-38 pl-11 pr-26 py-0 rounded-md "
   + "font-sans text-base font-bold leading-none border cursor-pointer";
-const SELECT_ON = "bg-accent text-[#fff] border-accent";
+const SELECT_ON = "bg-accent text-on-accent border-accent";
 const SELECT_OFF = "bg-card text-text border-card-edge";
 // A sibling, not a background image: it takes the fill colour of the select's state, which a
 // background image cannot.
 const CARET = "absolute right-9 top-1/2 -translate-y-1/2 pointer-events-none text-2xs";
-const CARET_ON = "text-[#fff]";
+const CARET_ON = "text-on-accent";
 const CARET_OFF = "text-sub";
 
 /**

@@ -77,7 +77,7 @@ export default function OverflowMenu({ label, items }: { label: string; items: M
           /* Right-anchored: the trigger is last in its row, so a left-anchored popover would open
              off the edge of the phone. */
           className="absolute top-[calc(100%+6px)] right-0 z-40 min-w-208 flex flex-col p-5
-            bg-panel border border-edge rounded-xl shadow-[0_10px_28px_rgba(59,52,43,0.18)]">
+            bg-panel border border-edge rounded-xl shadow-pop">
           {items.map((it, i) => {
             if (it.kind === "sep") return <div key={`s${i}`} className="h-1 mx-6 my-5 bg-edge" role="separator" />;
             const skin = `flex items-center gap-10 min-h-44 px-10 py-6 bg-transparent border-0
@@ -88,7 +88,7 @@ export default function OverflowMenu({ label, items }: { label: string; items: M
               <>
                 <span className="flex-auto min-w-0 flex flex-col gap-2">
                   {it.label}
-                  {it.hint && <em className="not-italic text-xs leading-[1.35] text-fine">{it.hint}</em>}
+                  {it.hint && <em className="not-italic text-xs leading-xs text-fine">{it.hint}</em>}
                 </span>
                 {it.value && <span className="flex-none font-mono text-sm text-fine">{it.value}</span>}
                 {/* Drawn from the row's KIND, not typed into its label: every href row gets it, and a

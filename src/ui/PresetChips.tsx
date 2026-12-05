@@ -23,8 +23,8 @@ export default function PresetChips({ p, onPick }: { p: Design; onPick: (pr: Pre
             <button key={pr.key} aria-pressed={on} onClick={() => onPick(pr)}
               className="flex flex-col items-center gap-4 pt-8 px-4 pb-7 rounded-lg cursor-pointer
                 font-sans bg-card text-text border border-card-edge hover:border-accent-45
-                aria-pressed:bg-accent aria-pressed:text-[#fff] aria-pressed:border-accent
-                aria-pressed:shadow-[0_3px_8px_var(--color-accent-25)]">
+                aria-pressed:bg-accent aria-pressed:text-on-accent aria-pressed:border-accent
+                aria-pressed:shadow-accent-md">
               <svg viewBox="0 0 60 46" className="w-40 h-32 block" aria-hidden="true">
                 {/* The whole design goes in, not a height: a pick replaces pts and (for a
                     ratio preset) the height, and leaves the maker's necks and rib count alone — all

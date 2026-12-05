@@ -33,18 +33,19 @@ import type { Route } from "../types.ts";
    ground — radius, padding, the print rules — sits in the same string as the colours. */
 const CARD = "bg-card border border-card-edge rounded-2xl pt-10 px-12 pb-12 "
   + "print:[break-inside:avoid] print:shadow-none";
-const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:auto-phrase] "
-  + "print:static print:overflow-visible print:bg-[#fff]";
-const CLOSE = "fixed top-12 right-16 z-1 w-36 h-36 p-0 flex items-center justify-center "
-  + "bg-panel border-none border-[currentColor] rounded-full cursor-pointer font-sans text-2xl leading-none text-faint "
-  + "shadow-[0_0_0_1px_var(--color-edge)] hover:bg-card hover:text-text print:hidden";
-const COLUMN = "max-w-860 mx-auto pt-30 px-24 pb-72 narrow:pt-26 narrow:px-14 narrow:pb-40 "
+/** The full-page overlay and its close button, shared with the notes pages. */
+export const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:auto-phrase] "
+  + "print:static print:overflow-visible print:bg-card";
+export const CLOSE = "fixed top-12 right-16 z-1 w-36 h-36 p-0 flex items-center justify-center "
+  + "bg-panel border-none rounded-full cursor-pointer font-sans text-2xl leading-none text-faint "
+  + "shadow-edge hover:bg-card hover:text-text print:hidden";
+const COLUMN = "max-w-860 mx-auto pt-30 px-24 pb-72 max-narrow:pt-26 max-narrow:px-14 max-narrow:pb-40 "
   + "print:max-w-none print:p-0";
-const EYEBROW = "mt-0 mx-0 mb-6 font-mono text-sm font-semibold tracking-[0.14em] uppercase text-accent";
+const EYEBROW = "mt-0 mx-0 mb-6 font-mono text-sm font-semibold tracking-xl uppercase text-accent";
 const TITLE = "mt-0 mx-0 mb-10 text-3xl font-bold text-head";
 const ROUTE_SEG = "flex gap-6 max-w-[320px] mt-0 mx-0 mb-14 print:hidden";
-const LEDE = "m-0 text-lg leading-[1.75] text-fine max-w-[62ch]";
-const H2 = "mt-40 mx-0 mb-14 text-md font-bold tracking-[0.08em] text-head border-b border-b-edge pb-8 "
+const LEDE = "m-0 text-lg leading-2xl text-fine max-w-[62ch]";
+const H2 = "mt-40 mx-0 mb-14 text-md font-bold tracking-lg text-head border-b border-b-edge pb-8 "
   + "print:[break-after:avoid]";
 const GRID = "list-none m-0 p-0 grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-12";
 const PART_WELL = "flex items-center justify-center overflow-hidden rounded-lg aspect-[3/2] mb-8 "
@@ -52,12 +53,12 @@ const PART_WELL = "flex items-center justify-center overflow-hidden rounded-lg a
 const CARD_LINE = "flex items-baseline justify-between gap-8 text-md";
 const CARD_COUNT = "font-mono text-base text-sub";
 const CARD_NOTE = "mt-2 font-mono text-sm text-fine";
-const PAPER_NOTE = "mt-12 mx-0 mb-0 text-base leading-[1.7] text-sub";
+const PAPER_NOTE = "mt-12 mx-0 mb-0 text-base leading-xl text-sub";
 const KIT_GROUP = "mt-4 [&+&]:mt-16 [&_strong]:font-normal";
-const KIT_H3 = "mt-0 mx-0 mb-8 text-base font-bold tracking-[0.06em] text-fine";
+const KIT_H3 = "mt-0 mx-0 mb-8 text-base font-bold tracking-md text-fine";
 const STEP_OL = "list-none m-0 p-0 flex flex-col gap-14";
 const STEP_LI = "bg-card border border-card-edge rounded-2xl grid items-start gap-20 p-16 "
-  + "grid-cols-[minmax(0,300px)_minmax(0,1fr)] narrow:grid-cols-[minmax(0,1fr)] narrow:gap-12 "
+  + "grid-cols-[minmax(0,300px)_minmax(0,1fr)] max-narrow:grid-cols-[minmax(0,1fr)] max-narrow:gap-12 "
   + "[&>:only-child]:col-span-full "
   + "print:shadow-none print:grid-cols-[minmax(0,38%)_minmax(0,1fr)] ";
 /* A step whose ways are sections is too tall to keep whole on one sheet; every other step is not,
@@ -65,11 +66,11 @@ const STEP_LI = "bg-card border border-card-edge rounded-2xl grid items-start ga
 const STEP_LI_SPLIT = "print:[break-inside:auto]";
 const STEP_LI_WHOLE = "print:[break-inside:avoid]";
 const STEP_H3 = "flex items-center gap-10 mt-2 mx-0 mb-8 text-xl font-bold text-head";
-const STEP_NUM = "flex-none w-24 h-24 rounded-full bg-accent text-[#fff] flex "
+const STEP_NUM = "flex-none w-24 h-24 rounded-full bg-accent text-on-accent flex "
   + "items-center justify-center text-base font-bold";
 const WAY_UL = "list-none mt-16 mx-0 mb-0 p-0 flex flex-col gap-20";
 const BANNER = "group flex items-stretch gap-14 overflow-hidden bg-card border border-card-edge "
-  + "rounded-2xl text-text no-underline hover:border-accent-45 hover:bg-[#fffaf5] print:hidden";
+  + "rounded-2xl text-text no-underline hover:border-accent-45 hover:bg-hover print:hidden";
 
 export default function GuidePage({ lang, route, onRoute, onClose, onGoPrint, onGoNote }: {
   lang: Lang; route: Route; onRoute: (r: Route) => void; onClose: () => void; onGoPrint: () => void;
@@ -255,14 +256,14 @@ function NoteBanner({ slug, hash, lang, onGoNote, className }: {
       onClick={(e) => { e.preventDefault(); onGoNote(slug, hash); }}>
       {note.cover && (
         <img src={`${routeHref(null)}${note.cover}`} alt="" loading="lazy"
-          className="flex-none w-112 self-stretch min-h-112 object-cover narrow:w-88 narrow:min-h-88" />
+          className="flex-none w-112 self-stretch min-h-112 object-cover max-narrow:w-88 max-narrow:min-h-88" />
       )}
-      <span className={`flex-auto min-w-0 py-14 pr-4 narrow:py-10 ${note.cover ? "" : "pl-16"}`}>
-        <span className="block mb-4 font-mono text-sm font-semibold tracking-[0.14em] uppercase text-accent">
+      <span className={`flex-auto min-w-0 py-14 pr-4 max-narrow:py-10 ${note.cover ? "" : "pl-16"}`}>
+        <span className="block mb-4 font-mono text-sm font-semibold tracking-xl uppercase text-accent">
           {t("制作ノート")}
         </span>
         <strong className="block mb-4 text-lg font-bold text-head group-hover:text-accent">{note.title}</strong>
-        <span className="block text-md leading-[1.6] text-fine">{note.summary}</span>
+        <span className="block text-md leading-lg text-fine">{note.summary}</span>
       </span>
       <span aria-hidden="true" className="flex-none self-center pr-16 text-accent text-xl leading-none">→</span>
     </a>

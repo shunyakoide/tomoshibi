@@ -90,7 +90,7 @@ export default function TomoshibiStudio() {
   const designFile = useRef<HTMLInputElement>(null);
   const [glError, setGlError] = useState<string | null>(null);
 
-  const narrow = useNarrow(860);
+  const narrow = useNarrow();
   const { lang, toggleLang, t } = useLang();
   const { undo, redo, canUndo, canRedo } = useUndoRedo(p, setP);
   const [mountRef, three] = useViewport(setGlError);
@@ -313,8 +313,8 @@ export default function TomoshibiStudio() {
 
   return (
     <TContext.Provider value={t}>
-      <div className="flex flex-row narrow:flex-col h-full overflow-hidden
-        bg-[#f2ecdf] text-text font-sans">
+      <div className="flex flex-row max-narrow:flex-col h-full overflow-hidden
+        bg-ground text-text font-sans">
         {chipBar}
         {viewport}
         {pointBar}

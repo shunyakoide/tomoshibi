@@ -116,7 +116,7 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
     // written the seen flag, so the card never came back on its own.
     <div onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
       className="fixed inset-0 z-50 flex justify-center overflow-y-auto p-20
-        bg-[rgba(43,36,26,0.42)] backdrop-blur-[3px]">
+        bg-scrim backdrop-blur-[3px]">
       <div ref={cardRef} role="dialog" aria-modal="true" aria-label={t("はじめかた")}
         /* `m-auto` centres this, NOT the overlay's align-items: centred by align-items a card
            taller than the window overflows in BOTH directions, and a scroll container cannot reach
@@ -124,15 +124,15 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
            negative. Width 560 rather than 520, below which a step caption strands a character in
            Japanese. */
         className="relative m-auto w-[min(560px,100%)] rounded-2xl border border-edge bg-panel
-          text-text font-sans shadow-[0_18px_50px_rgba(43,36,26,0.3)]
-          pt-26 px-26 pb-22 max-[480px]:pt-18 max-[480px]:px-16 max-[480px]:pb-16">
+          text-text font-sans shadow-dialog
+          pt-26 px-26 pb-22 max-phone:pt-18 max-phone:px-16 max-phone:pb-16">
         {/* The only way out that is not also a choice. It is chrome, not a third option beside the
             two routes, which is what it read as while it was a button on a footer row. */}
         <button onClick={onClose}
           className="absolute top-10 right-10 w-36 h-36 p-0 flex items-center justify-center
             bg-transparent border-0 rounded-full cursor-pointer font-sans text-2xl leading-none
             text-faint hover:bg-card hover:text-text" title={t("閉じる")} aria-label={t("閉じる")}>×</button>
-        <Logo variant="full" className="h-62 w-auto text-head max-[480px]:h-44" />
+        <Logo variant="full" className="h-62 w-auto text-head max-phone:h-44" />
         {/* The card's one job: say what you can DO here, in words someone who has never made a
             lantern already knows. It used to say 「張型」— the correct trade word, and the reason a
             bullet had to follow it explaining that the shape on screen was not a lantern. Leading
@@ -145,22 +145,22 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
 
         {/* The three steps, with arrows between them, and the guide as the panel's last row */}
         <div className="my-18 mb-16 bg-card border border-card-edge rounded-2xl
-          max-[480px]:mt-14 max-[480px]:mb-13">
+          max-phone:mt-14 max-phone:mb-13">
           <div className="flex items-stretch gap-4 pt-14 px-10 pb-13
-            max-[480px]:flex-col max-[480px]:gap-2
-            max-[480px]:pt-11 max-[480px]:px-12 max-[480px]:pb-10">
+            max-phone:flex-col max-phone:gap-2
+            max-phone:pt-11 max-phone:px-12 max-phone:pb-10">
             {STEPS.map(([kind, title, caption], i) => (
               <React.Fragment key={kind}>
                 {i > 0 && <div aria-hidden="true"
                   className="self-center text-faintest text-xl px-2
-                    max-[480px]:rotate-90 max-[480px]:origin-center max-[480px]:p-0
-                    max-[480px]:-my-1 max-[480px]:text-md max-[480px]:leading-none">→</div>}
+                    max-phone:rotate-90 max-phone:origin-center max-phone:p-0
+                    max-phone:-my-1 max-phone:text-md max-phone:leading-none">→</div>}
                 <div className="flex-1 min-w-0 flex flex-col items-center gap-6 text-center py-4 px-6
-                  max-[480px]:flex-row max-[480px]:items-center max-[480px]:gap-12
-                  max-[480px]:text-left max-[480px]:p-2">
+                  max-phone:flex-row max-phone:items-center max-phone:gap-12
+                  max-phone:text-left max-phone:p-2">
                   <StepIcon kind={kind} />
-                  <div className="text-base font-bold max-[480px]:flex-none">{t(title)}</div>
-                  <div className="text-xs text-fine leading-[1.45] max-[480px]:flex-auto">{t(caption)}</div>
+                  <div className="text-base font-bold max-phone:flex-none">{t(title)}</div>
+                  <div className="text-xs text-fine leading-sm max-phone:flex-auto">{t(caption)}</div>
                 </div>
               </React.Fragment>
             ))}
@@ -177,7 +177,7 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
               text-text no-underline hover:bg-accent-06 group">
             <span className="flex-auto min-w-0">
               <b className="block text-md font-bold group-hover:text-accent">{t("作り方を見る")}</b>
-              <span className="block text-xs text-fine leading-[1.45]">{t("用意するもの、型の組み方から灯りのつけ方まで")}</span>
+              <span className="block text-xs text-fine leading-sm">{t("用意するもの、型の組み方から灯りのつけ方まで")}</span>
             </span>
             <span aria-hidden="true" className="flex-none text-accent text-lg leading-none">→</span>
           </a>
@@ -198,17 +198,17 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
                 aria-current={route === key ? "true" : undefined} onClick={() => onPick(key)}
                 className="group min-w-0 flex flex-col gap-3 text-left pt-12 px-13 pb-12
                   rounded-lg cursor-pointer bg-card text-text border border-accent-45
-                  shadow-[0_2px_8px_var(--color-accent-08)] font-sans
+                  shadow-accent-sm font-sans
                   transition-[background-color,border-color,box-shadow] duration-[130ms]
-                  hover:bg-[#fffaf5] hover:border-accent hover:shadow-[0_4px_14px_var(--color-accent-25)]
-                  active:shadow-[0_1px_4px_var(--color-accent-25)] active:translate-y-[1px]
+                  hover:bg-hover hover:border-accent hover:shadow-accent-lg
+                  active:shadow-accent-xs active:translate-y-[1px]
                   aria-[current=true]:bg-accent-06 aria-[current=true]:border-accent">
                 <b className="flex items-center gap-5 text-md font-bold
                   group-aria-[current=true]:text-accent">
                   {t(title)}
                   <span aria-hidden="true" className="ml-auto text-accent text-lg leading-none">→</span>
                 </b>
-                <i className="text-xs not-italic leading-[1.45] text-fine">{t(caption)}</i>
+                <i className="text-xs not-italic leading-sm text-fine">{t(caption)}</i>
               </button>
             ))}
           </div>

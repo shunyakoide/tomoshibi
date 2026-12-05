@@ -30,6 +30,9 @@ export const RADII = {
   "2xl": 14,   // the big overlays: the welcome card, the guide's cards, the sheet's top corners
 } as const;
 
+/** The narrow layout's breakpoint, `--breakpoint-narrow` in index.css. In rem, as Tailwind's are. */
+export const NARROW = "53.75rem";   // 860px at the default font size
+
 export const UI = {
   panel: "#fbf8f1", edge: "rgba(59,52,43,0.1)", head: "#3b342b",
   text: "#3b342b", sub: "#8a7c66", faint: "#a1937c", faintest: "#c0b298",
@@ -40,6 +43,11 @@ export const UI = {
   // are left to what is not read as text — carets, units, the close ×, disabled controls.
   fine: "#7c6e56",
   card: "#fff", cardEdge: "rgba(59,52,43,0.09)", warn: "#c23c12",
+  onAccent: "#fff", hover: "#fffaf5", ground: "#f2ecdf", page: "#ece8e2", ink: "#242019",
+  boxEdge: "rgba(59,52,43,0.3)", sheetEdge: "rgba(59,52,43,0.14)",
+  glass: "rgba(255,255,255,0.82)", scrim: "rgba(43,36,26,0.42)",
+  // Text over the dark lit view, where the warm greys above do not read.
+  darkText: "#8a8a96", darkFaint: "#6f6f7a", darkWarn: "#e0a060",
 };
 
 const rgba = (hex: string, a: number) => {

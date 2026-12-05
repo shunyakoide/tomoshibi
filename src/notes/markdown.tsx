@@ -16,11 +16,11 @@ export default function Markdown({ source, onNote }: { source: string; onNote: (
     <div className="flex flex-col gap-0">
       {blocks(source).map((b, i) => {
         if (b.kind === "h1") return <h1 key={i} id={b.id} className="mt-0 mx-0 mb-10 text-3xl font-bold text-head">{b.text}</h1>;
-        if (b.kind === "h2") return <h2 key={i} id={b.id} className="scroll-mt-24 mt-34 mx-0 mb-10 text-lg font-bold tracking-[0.04em] text-head border-b border-b-edge pb-7">{b.text}</h2>;
+        if (b.kind === "h2") return <h2 key={i} id={b.id} className="scroll-mt-24 mt-34 mx-0 mb-10 text-lg font-bold tracking-xs text-head border-b border-b-edge pb-7">{b.text}</h2>;
         if (b.kind === "h3") return <h3 key={i} id={b.id} className="scroll-mt-24 mt-24 mx-0 mb-8 text-md font-bold text-head">{b.text}</h3>;
         if (b.kind === "ul") {
           return (
-            <ul key={i} className="mt-2 mx-0 mb-12 pl-18 text-md leading-[1.8] text-text">
+            <ul key={i} className="mt-2 mx-0 mb-12 pl-18 text-md leading-3xl text-text">
               {b.items.map((it, j) => <li key={j}>{inline(it, onNote)}</li>)}
             </ul>
           );
@@ -31,7 +31,7 @@ export default function Markdown({ source, onNote }: { source: string; onNote: (
             <Figure key={i} src={img[2]} alt={img[1]} />
           );
         }
-        return <p key={i} className="mt-0 mx-0 mb-13 text-md leading-[1.85] text-text max-w-[68ch]">{inline(b.text, onNote)}</p>;
+        return <p key={i} className="mt-0 mx-0 mb-13 text-md leading-4xl text-text max-w-[68ch]">{inline(b.text, onNote)}</p>;
       })}
     </div>
   );
@@ -56,7 +56,7 @@ function Figure({ src, alt }: { src: string; alt: string }) {
         onLoad={(e) => setTall(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)}
         className={`block rounded-lg border border-card-edge
           ${tall ? "w-auto max-w-full max-h-[720px]" : "w-full"}`} />
-      {alt && <figcaption className="mt-6 text-sm leading-[1.6] text-sub">{alt}</figcaption>}
+      {alt && <figcaption className="mt-6 text-sm leading-lg text-sub">{alt}</figcaption>}
     </figure>
   );
 }

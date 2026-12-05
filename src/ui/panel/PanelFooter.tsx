@@ -30,7 +30,7 @@ export default function PanelFooter({
   ));
   return (
     <div className="flex-none border-t border-edge px-20 pt-16 pb-18
-      narrow:px-14 narrow:pt-10 narrow:pb-12">
+      max-narrow:px-14 max-narrow:pt-10 max-narrow:pb-12">
       {!narrow && (
       <div className="grid grid-cols-[auto_1fr] gap-x-12 gap-y-5 text-base mb-14">
         <span className="text-fine">{t("最大径")}</span>

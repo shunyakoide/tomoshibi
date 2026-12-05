@@ -16,7 +16,7 @@ export function SectionLabel({ title, hint }: { title: string; hint?: string }) 
   const t = useT();
   return (
     <div className="flex items-baseline justify-between mb-10">
-      <b className="text-xs font-bold tracking-[0.14em] text-head">{t(title)}</b>
+      <b className="text-xs font-bold tracking-xl text-head">{t(title)}</b>
       {hint && <i className="text-xs not-italic text-fine">{t(hint)}</i>}
     </div>
   );
@@ -48,10 +48,10 @@ export function ScrubRow({ cfg, drag, setDrag }: { cfg: ScrubCfg } & DragState) 
 
   return (
     <div data-active={drag === cfg.key}
-      className="group flex items-center gap-10 min-h-44 py-4 data-[active=true]:bg-accent-06 narrow:p-0">
+      className="group flex items-center gap-10 min-h-44 py-4 data-[active=true]:bg-accent-06 max-narrow:p-0">
       <label htmlFor={id} className="flex-none whitespace-nowrap text-base text-text">{t(cfg.label)}</label>
       <input
-        id={id} type="range" className="flex-auto min-w-60 narrow:h-44"
+        id={id} type="range" className="flex-auto min-w-60 max-narrow:h-44"
         min={bent ? 0 : min} max={bent ? U : max} step={bent ? 1 : round} value={bent ? toU(value) : value}
         aria-label={`${t(cfg.label)} (${unit})`} aria-valuetext={`${cfg.display ?? value} ${unit}`}
         onChange={(e) => cfg.onChange(snap(bent ? toV(+e.target.value) : +e.target.value))}
@@ -74,7 +74,7 @@ export function ScrubRow({ cfg, drag, setDrag }: { cfg: ScrubCfg } & DragState) 
           /* Follows the ROW's active state, which is what `group` on the row is for. */
           className="min-w-62 px-2 py-4 flex-none text-right bg-transparent border-0 text-text
             cursor-text font-mono text-base font-semibold hover:text-accent
-            group-data-[active=true]:text-accent narrow:self-stretch narrow:py-0">
+            group-data-[active=true]:text-accent max-narrow:self-stretch max-narrow:py-0">
           {cfg.display ?? cfg.value}
           <span className="font-normal text-faintest"> {unit}</span>
         </button>
@@ -98,8 +98,8 @@ export function Stepper({ label, value, min, max, step, onChange, children }: {
         border border-accent-45 text-xl font-semibold leading-none cursor-pointer
         enabled:hover:bg-accent-08 disabled:bg-transparent disabled:text-faintest
         disabled:border-card-edge disabled:opacity-55 disabled:cursor-default
-        narrow:relative narrow:after:content-[''] narrow:after:absolute
-        narrow:after:-inset-y-7 narrow:after:-inset-x-9">{txt}</button>
+        max-narrow:relative max-narrow:after:content-[''] max-narrow:after:absolute
+        max-narrow:after:-inset-y-7 max-narrow:after:-inset-x-9">{txt}</button>
   );
   return (
     <div className="flex items-center justify-between py-7">
@@ -162,8 +162,8 @@ export function Checkbox({ checked, onToggle, label }: {
       className="group flex items-center gap-9 w-full min-h-44 py-8 text-left bg-transparent
         border-0 [font:inherit] cursor-pointer">
       <span aria-hidden="true"
-        className="w-18 h-18 flex-none rounded-xs text-base text-[#fff] flex items-center
-          justify-center bg-card border border-[rgba(59,52,43,0.3)]
+        className="w-18 h-18 flex-none rounded-xs text-base text-on-accent flex items-center
+          justify-center bg-card border border-box-edge
           group-aria-checked:bg-accent group-aria-checked:border-transparent">{checked ? "✓" : ""}</span>
       <span className="text-base text-text">{typeof label === "string" ? t(label) : label}</span>
     </button>
@@ -184,7 +184,7 @@ export function Button({ onClick, disabled, title, className = "", children }: {
     <button onClick={onClick} disabled={disabled} title={title}
       className={`${className} flex items-center gap-5 h-32 px-12 rounded-md font-sans text-base font-semibold
         whitespace-nowrap cursor-pointer transition-[background-color,border-color] duration-[130ms]
-        border bg-card text-accent border-accent/40 hover:bg-[#fffaf5] hover:border-accent/55
+        border bg-card text-accent border-accent-4 hover:bg-hover hover:border-accent-55
         disabled:bg-transparent disabled:text-faintest disabled:border-card-edge
         disabled:opacity-55 disabled:cursor-default`}>
       {children}
@@ -198,8 +198,8 @@ export function Button({ onClick, disabled, title, className = "", children }: {
  */
 export function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <em className="ml-5 narrow:ml-3 px-4 border border-current rounded-xs text-2xs not-italic
-      font-bold tracking-[0.04em] uppercase opacity-72 align-[1px]">{children}</em>
+    <em className="ml-5 max-narrow:ml-3 px-4 border border-current rounded-xs text-2xs not-italic
+      font-bold tracking-xs uppercase opacity-72 align-[1px]">{children}</em>
   );
 }
 
@@ -210,7 +210,7 @@ export function Badge({ children }: { children: React.ReactNode }) {
  */
 export const SEG_SKIN = "rounded-md cursor-pointer bg-card text-text border border-card-edge "
   + "font-sans text-base font-semibold hover:border-accent-45 "
-  + "aria-pressed:bg-accent aria-pressed:text-[#fff] aria-pressed:border-accent";
+  + "aria-pressed:bg-accent aria-pressed:text-on-accent aria-pressed:border-accent";
 
 // The same option for a SETTING rather than a mode: pressed is a tinted outline, not a fill, so it
 // does not outshout what the page is about. Spelled out in full rather than built from SEG_SKIN —
@@ -240,16 +240,16 @@ export function CTA({ label, onClick, outline }: { label: string; onClick: () =>
       /* The border belongs to the OUTLINE branch, not the base: box-sizing is border-box, so a
          transparent 1px border on the filled one would make it 2px taller. */
       className={`w-full p-12 rounded-lg cursor-pointer font-sans text-md font-bold
-        tracking-[0.08em] hover:brightness-[1.06] ${outline
+        tracking-lg hover:brightness-[1.06] ${outline
           ? "bg-card text-accent border border-accent-5 shadow-none"
-          : "bg-accent text-[#fff] border-0 shadow-[0_3px_10px_var(--color-accent-3)]"}`}>
+          : "bg-accent text-on-accent border-0 shadow-cta"}`}>
       {t(label)}
     </button>
   );
 }
 
 /** The small-print look. Shared with the export manifest, which is a note that is not a `Note`. */
-export const NOTE_SKIN = "text-xs leading-[1.6] text-fine [&_strong]:text-text";
+export const NOTE_SKIN = "text-xs leading-lg text-fine [&_strong]:text-text";
 
 /**
  * Small note under a control or CTA. Accepts rich children, so it is not translated here.

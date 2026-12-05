@@ -1,21 +1,18 @@
 import { useEffect } from "react";
 import { routeHref } from "../studio/route.ts";
 import { useT } from "../ui/theme.ts";
+import { CLOSE, SHELL } from "../guide/GuidePage.tsx";
 import Markdown from "./markdown.tsx";
 import { getNote, listNotes } from "./content.ts";
 import type { NoteSlug } from "./slugs.ts";
 import type { Lang } from "../i18n.ts";
 
-const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:auto-phrase] print:static print:overflow-visible print:bg-[#fff]";
-const CLOSE = "fixed top-12 right-16 z-1 w-36 h-36 p-0 flex items-center justify-center "
-  + "bg-panel border-none border-[currentColor] rounded-full cursor-pointer font-sans text-2xl leading-none text-faint "
-  + "shadow-[0_0_0_1px_var(--color-edge)] hover:bg-card hover:text-text print:hidden";
-const COLUMN = "max-w-860 mx-auto pt-30 px-24 pb-72 narrow:pt-26 narrow:px-14 narrow:pb-40 print:max-w-none print:p-0";
-const EYEBROW = "mt-0 mx-0 mb-6 font-mono text-sm font-semibold tracking-[0.14em] uppercase text-accent";
+const COLUMN = "max-w-860 mx-auto pt-30 px-24 pb-72 max-narrow:pt-26 max-narrow:px-14 max-narrow:pb-40 print:max-w-none print:p-0";
+const EYEBROW = "mt-0 mx-0 mb-6 font-mono text-sm font-semibold tracking-xl uppercase text-accent";
 const TITLE = "mt-0 mx-0 mb-10 text-3xl font-bold text-head";
 const GALLERY = "list-none mt-24 mx-0 mb-0 p-0 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-12";
 const CARD = "group block h-full bg-card border border-card-edge rounded-2xl overflow-hidden text-text no-underline "
-  + "hover:border-accent-45 hover:bg-[#fffaf5]";
+  + "hover:border-accent-45 hover:bg-hover";
 
 export function NotesIndexPage({ lang, onClose, onOpen }: {
   lang: Lang; onClose: () => void; onOpen: (slug: NoteSlug) => void;
@@ -37,7 +34,7 @@ export function NotesIndexPage({ lang, onClose, onOpen }: {
                     an empty strip repeating the heading. NotePage still shows it as the eyebrow. */}
                 <span className="block pt-16 px-16 pb-18">
                   <strong className="block mb-6 text-lg font-bold text-head group-hover:text-accent">{n.title}</strong>
-                  <span className="block text-md leading-[1.7] text-fine">{n.summary}</span>
+                  <span className="block text-md leading-xl text-fine">{n.summary}</span>
                 </span>
               </a>
             </li>

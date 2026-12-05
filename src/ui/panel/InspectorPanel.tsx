@@ -18,8 +18,8 @@ export default function InspectorPanel({ narrow, ctl, bar, header, children, foo
   return (
     <aside ref={ctl.asideRef}
       className="flex flex-col min-h-0 w-336 flex-[0_0_336px] bg-panel text-text border-l border-edge
-        narrow:w-auto narrow:flex-none narrow:border-l-0 narrow:border-t narrow:rounded-t-2xl
-        narrow:overflow-hidden narrow:shadow-[0_-6px_22px_rgba(59,52,43,0.13)]"
+        max-narrow:w-auto max-narrow:flex-none max-narrow:border-l-0 max-narrow:border-t max-narrow:rounded-t-2xl
+        max-narrow:overflow-hidden max-narrow:shadow-sheet"
       style={narrow ? {
         height: ctl.sheetHeight,
         transition: ctl.animate ? "height 0.22s cubic-bezier(0.32,0.72,0,1)" : undefined,
@@ -31,7 +31,7 @@ export default function InspectorPanel({ narrow, ctl, bar, header, children, foo
           wordmark block at the end of the list gives that spacing back. `overscroll-behavior` is
           `contain` because iOS momentum scrolling stops dead at the last row without it. */}
       <div className="flex-auto min-h-0 overflow-y-auto [touch-action:pan-y] [overscroll-behavior:contain]
-        px-20 pt-6 pb-16 narrow:px-14 narrow:py-0">
+        px-20 pt-6 pb-16 max-narrow:px-14 max-narrow:py-0">
         {children}
       </div>
       {footer}

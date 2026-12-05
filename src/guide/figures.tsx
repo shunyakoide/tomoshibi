@@ -32,7 +32,7 @@ const WELL = "flex items-center justify-center overflow-hidden rounded-lg ";
 /* A part or kit thumbnail sits on the card's own ground, so it draws no box of its own; a step's
    figure is the only thing in its column and gets one. */
 const WELL_PART = "aspect-[3/2] mb-8 border border-transparent bg-transparent";
-const WELL_STEP = "aspect-[4/3] border border-edge bg-[#fff]";
+const WELL_STEP = "aspect-[4/3] border border-edge bg-card";
 const WELL_IMG = "w-full h-full object-contain";
 const WELL_FAIL = "text-sm text-fine text-center p-8";
 

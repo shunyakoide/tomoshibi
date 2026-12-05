@@ -14,7 +14,7 @@ export default function FrameworkSection({ p, setP, boardsMax, drag, setDrag }: 
         {p.boards}<span className="text-faintest font-normal">{t(" 枚")}</span>
       </Stepper>
       {boardsMax < 16 && p.boards >= boardsMax && (
-        <div className="text-sm leading-[1.5] text-fine pt-2 pb-4">
+        <div className="text-sm leading-md text-fine pt-2 pb-4">
           {t("この開口・板厚では最大 {n} 枚(コマのノッチが重なるため)。板を薄くすると増やせます", { n: Math.min(16, boardsMax) })}
         </div>
       )}

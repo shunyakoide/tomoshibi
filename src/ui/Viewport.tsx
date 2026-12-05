@@ -31,9 +31,9 @@ export default function Viewport({
       {glError && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-10 p-24
           text-center pointer-events-none">
-          <div className="text-md font-semibold text-[#e0a060]">{t("⚠ 3Dプレビューを初期化できませんでした")}</div>
-          <div className="text-sm font-mono text-[#8a8a96] break-words">{glError}</div>
-          <div className="text-sm text-[#6f6f7a]">
+          <div className="text-md font-semibold text-dark-warn">{t("⚠ 3Dプレビューを初期化できませんでした")}</div>
+          <div className="text-sm font-mono text-dark-text wrap-break-word">{glError}</div>
+          <div className="text-sm text-dark-faint">
             {t("お使いのブラウザで WebGL が無効の可能性があります。STLの生成・DLは引き続き利用できます。")}
           </div>
         </div>
@@ -44,8 +44,8 @@ export default function Viewport({
       {/* Dimension chip (always live). Tighter to the corner on a phone: at 375px the tab strip
           reaches far enough right that the readout printed through it. Right-aligned either way, so
           it reads as a status line rather than a control. */}
-      <div className="absolute top-24 right-24 text-base narrow:top-10 narrow:right-12 narrow:text-sm
-        font-mono tracking-[0.05em] text-right pointer-events-none" style={{ color: chipTxt }}>
+      <div className="absolute top-24 right-24 text-base max-narrow:top-10 max-narrow:right-12 max-narrow:text-sm
+        font-mono tracking-sm text-right pointer-events-none" style={{ color: chipTxt }}>
         ⌀{maxDia} × H{height} mm
       </div>
 
@@ -53,7 +53,7 @@ export default function Viewport({
       {!narrow && <AlertColumn alerts={alerts} />}
 
       {isLit && (
-        <div className="absolute bottom-20 left-20 font-sans text-sm text-[#8a8a96] pointer-events-none">
+        <div className="absolute bottom-20 left-20 font-sans text-sm text-dark-text pointer-events-none">
           {t("鑑賞モード — 編集はタブで「断面」へ")}
         </div>
       )}
