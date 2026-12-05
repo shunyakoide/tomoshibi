@@ -125,14 +125,14 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
            Japanese. */
         className="relative m-auto w-[min(560px,100%)] rounded-2xl border border-edge bg-panel
           text-text font-sans shadow-dialog
-          pt-26 px-26 pb-22 max-[480px]:pt-18 max-[480px]:px-16 max-[480px]:pb-16">
+          pt-26 px-26 pb-22 max-phone:pt-18 max-phone:px-16 max-phone:pb-16">
         {/* The only way out that is not also a choice. It is chrome, not a third option beside the
             two routes, which is what it read as while it was a button on a footer row. */}
         <button onClick={onClose}
           className="absolute top-10 right-10 w-36 h-36 p-0 flex items-center justify-center
             bg-transparent border-0 rounded-full cursor-pointer font-sans text-2xl leading-none
             text-faint hover:bg-card hover:text-text" title={t("閉じる")} aria-label={t("閉じる")}>×</button>
-        <Logo variant="full" className="h-62 w-auto text-head max-[480px]:h-44" />
+        <Logo variant="full" className="h-62 w-auto text-head max-phone:h-44" />
         {/* The card's one job: say what you can DO here, in words someone who has never made a
             lantern already knows. It used to say 「張型」— the correct trade word, and the reason a
             bullet had to follow it explaining that the shape on screen was not a lantern. Leading
@@ -145,22 +145,22 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
 
         {/* The three steps, with arrows between them, and the guide as the panel's last row */}
         <div className="my-18 mb-16 bg-card border border-card-edge rounded-2xl
-          max-[480px]:mt-14 max-[480px]:mb-13">
+          max-phone:mt-14 max-phone:mb-13">
           <div className="flex items-stretch gap-4 pt-14 px-10 pb-13
-            max-[480px]:flex-col max-[480px]:gap-2
-            max-[480px]:pt-11 max-[480px]:px-12 max-[480px]:pb-10">
+            max-phone:flex-col max-phone:gap-2
+            max-phone:pt-11 max-phone:px-12 max-phone:pb-10">
             {STEPS.map(([kind, title, caption], i) => (
               <React.Fragment key={kind}>
                 {i > 0 && <div aria-hidden="true"
                   className="self-center text-faintest text-xl px-2
-                    max-[480px]:rotate-90 max-[480px]:origin-center max-[480px]:p-0
-                    max-[480px]:-my-1 max-[480px]:text-md max-[480px]:leading-none">→</div>}
+                    max-phone:rotate-90 max-phone:origin-center max-phone:p-0
+                    max-phone:-my-1 max-phone:text-md max-phone:leading-none">→</div>}
                 <div className="flex-1 min-w-0 flex flex-col items-center gap-6 text-center py-4 px-6
-                  max-[480px]:flex-row max-[480px]:items-center max-[480px]:gap-12
-                  max-[480px]:text-left max-[480px]:p-2">
+                  max-phone:flex-row max-phone:items-center max-phone:gap-12
+                  max-phone:text-left max-phone:p-2">
                   <StepIcon kind={kind} />
-                  <div className="text-base font-bold max-[480px]:flex-none">{t(title)}</div>
-                  <div className="text-xs text-fine leading-sm max-[480px]:flex-auto">{t(caption)}</div>
+                  <div className="text-base font-bold max-phone:flex-none">{t(title)}</div>
+                  <div className="text-xs text-fine leading-sm max-phone:flex-auto">{t(caption)}</div>
                 </div>
               </React.Fragment>
             ))}

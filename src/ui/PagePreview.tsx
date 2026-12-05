@@ -48,14 +48,14 @@ export default function PagePreview({ p, matT, mold, washiOpts }: {
           pad clears the two floating chip rows over this canvas; on a phone the chips are a bar
           ABOVE this pane. */}
       <div className="flex-auto min-h-0 overflow-y-auto [overscroll-behavior:contain]
-        pt-124 px-20 pb-14 narrow:pt-12 narrow:px-10 narrow:pb-10">
+        pt-124 px-20 pb-14 max-narrow:pt-12 max-narrow:px-10 max-narrow:pb-10">
         {[{ k: "mold", title: "型紙(段ボール)", note: "羽根板・コマ・口輪", html: svg },
           { k: "washi", title: "和紙の型紙", note: "羽根板の間 1面分", html: washi.svg }].map((doc, i) => (
           <div key={doc.k}>
             {/* Each document says what it is. Without it the washi sheets read as more pages of the
                 template, which is the one thing they are not — they are a separate file, cut from
                 paper rather than board, and printed at a different moment. */}
-            <div className={`flex items-baseline gap-8 pb-8 ${i ? "pt-28 narrow:pt-20" : ""}`}>
+            <div className={`flex items-baseline gap-8 pb-8 ${i ? "pt-28 max-narrow:pt-20" : ""}`}>
               <b className="text-xs font-bold tracking-xl text-head">{t(doc.title)}</b>
               <i className="text-xs not-italic text-fine">{t(doc.note)}</i>
             </div>
@@ -75,7 +75,7 @@ export default function PagePreview({ p, matT, mold, washiOpts }: {
             <div dangerouslySetInnerHTML={{ __html: doc.html }}
               className="pages grid [grid-template-columns:repeat(auto-fill,minmax(380px,1fr))]
                 [align-content:start] [grid-auto-rows:max-content] gap-14
-                narrow:[grid-template-columns:1fr] narrow:gap-0" />
+                max-narrow:[grid-template-columns:1fr] max-narrow:gap-0" />
           </div>
         ))}
       </div>

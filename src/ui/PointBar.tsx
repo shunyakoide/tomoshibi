@@ -47,9 +47,9 @@ export default function PointBar({ p, setP, sel, setSel, editMode, setEditMode }
 
   return (
     <div className="flex-none flex items-center gap-6 px-10 py-6 bg-panel border-b border-edge
-      max-[360px]:gap-5 max-[360px]:px-8">
+      max-tiny:gap-5 max-tiny:px-8">
       {/* A label, not a button: `PointCard` renders nothing on a phone, so there is nothing to open. */}
-      <span className="flex-none flex items-center px-4 text-accent font-mono text-base font-bold max-[360px]:hidden">{isEnd ? t("開口/首") : `#${sel! + 1}`}</span>
+      <span className="flex-none flex items-center px-4 text-accent font-mono text-base font-bold max-tiny:hidden">{isEnd ? t("開口/首") : `#${sel! + 1}`}</span>
       <Num tag="H" title={t("高さ位置")} value={Math.round(pt.t * p.height)}
         min={hRange[0]} max={hRange[1]} onChange={(mm) => setP((o) => setPtHeightMm(o, sel!, mm))} />
       {/* The glyphs are the marks the section view draws for these two states, and are aria-hidden

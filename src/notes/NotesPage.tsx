@@ -10,7 +10,7 @@ const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:aut
 const CLOSE = "fixed top-12 right-16 z-1 w-36 h-36 p-0 flex items-center justify-center "
   + "bg-panel border-none border-[currentColor] rounded-full cursor-pointer font-sans text-2xl leading-none text-faint "
   + "shadow-edge hover:bg-card hover:text-text print:hidden";
-const COLUMN = "max-w-860 mx-auto pt-30 px-24 pb-72 narrow:pt-26 narrow:px-14 narrow:pb-40 print:max-w-none print:p-0";
+const COLUMN = "max-w-860 mx-auto pt-30 px-24 pb-72 max-narrow:pt-26 max-narrow:px-14 max-narrow:pb-40 print:max-w-none print:p-0";
 const EYEBROW = "mt-0 mx-0 mb-6 font-mono text-sm font-semibold tracking-xl uppercase text-accent";
 const TITLE = "mt-0 mx-0 mb-10 text-3xl font-bold text-head";
 const GALLERY = "list-none mt-24 mx-0 mb-0 p-0 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-12";

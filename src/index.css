@@ -24,15 +24,16 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
-/* The app's one breakpoint, as a variant, so `narrow:` in a component means the same thing as
-   `useNarrow()` in a hook. It is 859px and not 860 on purpose: `useNarrow(860)` builds
-   `(max-width: 859px)`, while the hand-written blocks this replaced said `max-width: 860px`, so at
-   EXACTLY 860px wide the stylesheet was in the narrow layout and React was rendering the wide one.
-   A one-pixel window, and the kind that is found by reading rather than by using. */
-@custom-variant narrow (@media (max-width: 859px));
 
 @theme {
   --spacing: 1px;                 /* see above: the number IS the pixels */
+
+  /* `max-narrow:` is the app's layout switch, and `useNarrow()` builds the same query from
+     theme.ts's NARROW. `max-phone:` and `max-tiny:` tighten the welcome card and the point bar. */
+  --breakpoint-*: initial;
+  --breakpoint-tiny: 22.5rem;
+  --breakpoint-phone: 30rem;
+  --breakpoint-narrow: 53.75rem;
 
   --color-*: initial;             /* drop Tailwind's palette; ui/theme.ts owns the colours */
   --color-panel: #fbf8f1;
@@ -227,7 +228,7 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
 }
 /* On a phone the sheets TOUCH (see PagePreview), and between two touching sheets a drop shadow is a
    dark band down the seam — the one place the eye should read continuity. */
-@media (max-width: 859px) { .pages .pg { box-shadow: none; } }
+.pages .pg { @variant max-narrow { box-shadow: none; } }
 
 /* ---- assembly guide (GuidePage.tsx) ----
    The page's own look is utilities. What CANNOT be a utility is this: the printed guide needs

@@ -48,10 +48,10 @@ export function ScrubRow({ cfg, drag, setDrag }: { cfg: ScrubCfg } & DragState) 
 
   return (
     <div data-active={drag === cfg.key}
-      className="group flex items-center gap-10 min-h-44 py-4 data-[active=true]:bg-accent-06 narrow:p-0">
+      className="group flex items-center gap-10 min-h-44 py-4 data-[active=true]:bg-accent-06 max-narrow:p-0">
       <label htmlFor={id} className="flex-none whitespace-nowrap text-base text-text">{t(cfg.label)}</label>
       <input
-        id={id} type="range" className="flex-auto min-w-60 narrow:h-44"
+        id={id} type="range" className="flex-auto min-w-60 max-narrow:h-44"
         min={bent ? 0 : min} max={bent ? U : max} step={bent ? 1 : round} value={bent ? toU(value) : value}
         aria-label={`${t(cfg.label)} (${unit})`} aria-valuetext={`${cfg.display ?? value} ${unit}`}
         onChange={(e) => cfg.onChange(snap(bent ? toV(+e.target.value) : +e.target.value))}
@@ -74,7 +74,7 @@ export function ScrubRow({ cfg, drag, setDrag }: { cfg: ScrubCfg } & DragState) 
           /* Follows the ROW's active state, which is what `group` on the row is for. */
           className="min-w-62 px-2 py-4 flex-none text-right bg-transparent border-0 text-text
             cursor-text font-mono text-base font-semibold hover:text-accent
-            group-data-[active=true]:text-accent narrow:self-stretch narrow:py-0">
+            group-data-[active=true]:text-accent max-narrow:self-stretch max-narrow:py-0">
           {cfg.display ?? cfg.value}
           <span className="font-normal text-faintest"> {unit}</span>
         </button>
@@ -98,8 +98,8 @@ export function Stepper({ label, value, min, max, step, onChange, children }: {
         border border-accent-45 text-xl font-semibold leading-none cursor-pointer
         enabled:hover:bg-accent-08 disabled:bg-transparent disabled:text-faintest
         disabled:border-card-edge disabled:opacity-55 disabled:cursor-default
-        narrow:relative narrow:after:content-[''] narrow:after:absolute
-        narrow:after:-inset-y-7 narrow:after:-inset-x-9">{txt}</button>
+        max-narrow:relative max-narrow:after:content-[''] max-narrow:after:absolute
+        max-narrow:after:-inset-y-7 max-narrow:after:-inset-x-9">{txt}</button>
   );
   return (
     <div className="flex items-center justify-between py-7">
@@ -198,7 +198,7 @@ export function Button({ onClick, disabled, title, className = "", children }: {
  */
 export function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <em className="ml-5 narrow:ml-3 px-4 border border-current rounded-xs text-2xs not-italic
+    <em className="ml-5 max-narrow:ml-3 px-4 border border-current rounded-xs text-2xs not-italic
       font-bold tracking-xs uppercase opacity-72 align-[1px]">{children}</em>
   );
 }

@@ -44,7 +44,7 @@ export default function Viewport({
       {/* Dimension chip (always live). Tighter to the corner on a phone: at 375px the tab strip
           reaches far enough right that the readout printed through it. Right-aligned either way, so
           it reads as a status line rather than a control. */}
-      <div className="absolute top-24 right-24 text-base narrow:top-10 narrow:right-12 narrow:text-sm
+      <div className="absolute top-24 right-24 text-base max-narrow:top-10 max-narrow:right-12 max-narrow:text-sm
         font-mono tracking-sm text-right pointer-events-none" style={{ color: chipTxt }}>
         ⌀{maxDia} × H{height} mm
       </div>

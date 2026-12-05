@@ -30,6 +30,9 @@ export const RADII = {
   "2xl": 14,   // the big overlays: the welcome card, the guide's cards, the sheet's top corners
 } as const;
 
+/** The narrow layout's breakpoint, `--breakpoint-narrow` in index.css. In rem, as Tailwind's are. */
+export const NARROW = "53.75rem";   // 860px at the default font size
+
 export const UI = {
   panel: "#fbf8f1", edge: "rgba(59,52,43,0.1)", head: "#3b342b",
   text: "#3b342b", sub: "#8a7c66", faint: "#a1937c", faintest: "#c0b298",

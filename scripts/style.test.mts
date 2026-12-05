@@ -15,7 +15,7 @@
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { FS, RADII, UI, accent, sans, mono } from "../src/ui/theme.ts";
+import { FS, RADII, UI, NARROW, accent, sans, mono } from "../src/ui/theme.ts";
 
 const SIZES = new Set<number>(Object.values(FS));
 const NAMES = new Set<string>(Object.keys(FS));
@@ -87,7 +87,7 @@ const expect = new Map<string, string>([
   ...Object.entries(FS).map(([k, v]) => [`text-${k}`, `${v}px`] as [string, string]),
   ...Object.entries(RADII).map(([k, v]) => [`radius-${k}`, `${v}px`] as [string, string]),
   ...Object.entries(UI).map(([k, v]) => [`color-${kebab(k)}`, v] as [string, string]),
-  ["color-accent", accent], ["font-sans", sans.replace(/'/g, '"')], ["font-mono", mono.replace(/'/g, '"')],
+  ["color-accent", accent], ["breakpoint-narrow", NARROW], ["font-sans", sans.replace(/'/g, '"')], ["font-mono", mono.replace(/'/g, '"')],
   // The alpha ladder: same list, and the same suffix rule, as theme.ts's ALPHAS loop.
   ...[0.06, 0.07, 0.08, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55].flatMap((a) => {
     const suffix = String(a).slice(2);
@@ -109,7 +109,7 @@ for (const name of tokens.keys()) {
   }
 }
 // A cleared namespace is what stops `text-red-500` / `text-xs` from silently existing.
-for (const ns of ["color-*", "text-*", "radius-*", "leading-*", "tracking-*", "shadow-*"]) {
+for (const ns of ["color-*", "text-*", "radius-*", "leading-*", "tracking-*", "shadow-*", "breakpoint-*"]) {
   if (tokens.get(ns) !== "initial") fail.push(`@theme must clear --${ns} with \`initial\` before declaring ours`);
 }
 

@@ -38,7 +38,7 @@ const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:aut
 const CLOSE = "fixed top-12 right-16 z-1 w-36 h-36 p-0 flex items-center justify-center "
   + "bg-panel border-none border-[currentColor] rounded-full cursor-pointer font-sans text-2xl leading-none text-faint "
   + "shadow-edge hover:bg-card hover:text-text print:hidden";
-const COLUMN = "max-w-860 mx-auto pt-30 px-24 pb-72 narrow:pt-26 narrow:px-14 narrow:pb-40 "
+const COLUMN = "max-w-860 mx-auto pt-30 px-24 pb-72 max-narrow:pt-26 max-narrow:px-14 max-narrow:pb-40 "
   + "print:max-w-none print:p-0";
 const EYEBROW = "mt-0 mx-0 mb-6 font-mono text-sm font-semibold tracking-xl uppercase text-accent";
 const TITLE = "mt-0 mx-0 mb-10 text-3xl font-bold text-head";
@@ -57,7 +57,7 @@ const KIT_GROUP = "mt-4 [&+&]:mt-16 [&_strong]:font-normal";
 const KIT_H3 = "mt-0 mx-0 mb-8 text-base font-bold tracking-md text-fine";
 const STEP_OL = "list-none m-0 p-0 flex flex-col gap-14";
 const STEP_LI = "bg-card border border-card-edge rounded-2xl grid items-start gap-20 p-16 "
-  + "grid-cols-[minmax(0,300px)_minmax(0,1fr)] narrow:grid-cols-[minmax(0,1fr)] narrow:gap-12 "
+  + "grid-cols-[minmax(0,300px)_minmax(0,1fr)] max-narrow:grid-cols-[minmax(0,1fr)] max-narrow:gap-12 "
   + "[&>:only-child]:col-span-full "
   + "print:shadow-none print:grid-cols-[minmax(0,38%)_minmax(0,1fr)] ";
 /* A step whose ways are sections is too tall to keep whole on one sheet; every other step is not,
@@ -255,9 +255,9 @@ function NoteBanner({ slug, hash, lang, onGoNote, className }: {
       onClick={(e) => { e.preventDefault(); onGoNote(slug, hash); }}>
       {note.cover && (
         <img src={`${routeHref(null)}${note.cover}`} alt="" loading="lazy"
-          className="flex-none w-112 self-stretch min-h-112 object-cover narrow:w-88 narrow:min-h-88" />
+          className="flex-none w-112 self-stretch min-h-112 object-cover max-narrow:w-88 max-narrow:min-h-88" />
       )}
-      <span className={`flex-auto min-w-0 py-14 pr-4 narrow:py-10 ${note.cover ? "" : "pl-16"}`}>
+      <span className={`flex-auto min-w-0 py-14 pr-4 max-narrow:py-10 ${note.cover ? "" : "pl-16"}`}>
         <span className="block mb-4 font-mono text-sm font-semibold tracking-xl uppercase text-accent">
           {t("制作ノート")}
         </span>
