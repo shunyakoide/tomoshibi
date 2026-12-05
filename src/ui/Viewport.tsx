@@ -32,7 +32,7 @@ export default function Viewport({
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-10 p-24
           text-center pointer-events-none">
           <div className="text-md font-semibold text-dark-warn">{t("⚠ 3Dプレビューを初期化できませんでした")}</div>
-          <div className="text-sm font-mono text-dark-text break-words">{glError}</div>
+          <div className="text-sm font-mono text-dark-text wrap-break-word">{glError}</div>
           <div className="text-sm text-dark-faint">
             {t("お使いのブラウザで WebGL が無効の可能性があります。STLの生成・DLは引き続き利用できます。")}
           </div>

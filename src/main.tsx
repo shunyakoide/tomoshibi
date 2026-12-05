@@ -19,7 +19,7 @@ class ErrorBoundary extends React.Component<BoundaryProps, BoundaryState> {
       <div className="fixed inset-0 p-20 overflow-auto bg-[#0c0c0d] text-[#e8e8ec]
         [font:13px/1.6_ui-monospace,SFMono-Regular,Menlo,monospace] select-text">
         <b className="block mb-8 text-[#e0a060] font-semibold">⚠ A rendering error occurred</b>
-        <pre className="m-0 whitespace-pre-wrap break-words">{e.stack || e.message || String(e)}</pre>
+        <pre className="m-0 whitespace-pre-wrap wrap-break-word">{e.stack || e.message || String(e)}</pre>
       </div>
     );
   }
