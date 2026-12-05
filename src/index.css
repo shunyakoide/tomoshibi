@@ -48,6 +48,18 @@
   --color-card-edge: rgba(59,52,43,0.09);
   --color-warn: #c23c12;
   --color-accent: #D95B18;
+  --color-on-accent: #fff;
+  --color-hover: #fffaf5;
+  --color-ground: #f2ecdf;
+  --color-page: #ece8e2;
+  --color-ink: #242019;
+  --color-box-edge: rgba(59,52,43,0.3);
+  --color-sheet-edge: rgba(59,52,43,0.14);
+  --color-glass: rgba(255,255,255,0.82);
+  --color-scrim: rgba(43,36,26,0.42);
+  --color-dark-text: #8a8a96;
+  --color-dark-faint: #6f6f7a;
+  --color-dark-warn: #e0a060;
 
   /* The alpha ladder, spelled out rather than reached through Tailwind's `/40` modifier. That
      modifier resolves to a color-mix in oklab — a round trip through another colour space for a
@@ -177,7 +189,7 @@ html, body, #root { width: 100%; height: 100%; overflow: hidden; }
    toolbars never move anyway. `100vh` stays underneath it for anything older than iOS 15.4. */
 html { height: 100vh; height: 100svh; }
 body {
-  background: #ece8e2; color: #242019;
+  background: var(--color-page); color: var(--color-ink);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   /* Touch gestures are handled by the app (orbit / zoom), not the browser */
   overscroll-behavior: none; touch-action: none;
@@ -198,13 +210,13 @@ input[type="range"]::-webkit-slider-runnable-track {
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -7px;
-  border-radius: 50%; background: var(--color-accent); border: 2px solid #fff;
+  border-radius: 50%; background: var(--color-accent); border: 2px solid var(--color-on-accent);
   box-shadow: var(--shadow-thumb); cursor: pointer;
 }
 input[type="range"]::-moz-range-track { height: 5px; border-radius: var(--radius-xs); background: #ccd2da; }
 input[type="range"]::-moz-range-progress { height: 5px; border-radius: var(--radius-xs); background: var(--color-accent); }
 input[type="range"]::-moz-range-thumb {
-  width: 18px; height: 18px; border-radius: 50%; background: var(--color-accent); border: 2px solid #fff;
+  width: 18px; height: 18px; border-radius: 50%; background: var(--color-accent); border: 2px solid var(--color-on-accent);
   box-shadow: var(--shadow-thumb); cursor: pointer;
 }
 
@@ -223,8 +235,8 @@ input[type="range"]:focus-visible { outline-offset: 4px; }
    track (a fixed width left most of a wide viewport grey), and height follows on its own because the
    SVG carries A4's ratio in its viewBox. */
 .pages .pg {
-  width: 100%; height: auto; background: #fff;
-  border: 1px solid rgba(59,52,43,0.14); box-shadow: var(--shadow-page);
+  width: 100%; height: auto; background: var(--color-card);
+  border: 1px solid var(--color-sheet-edge); box-shadow: var(--shadow-page);
 }
 /* On a phone the sheets TOUCH (see PagePreview), and between two touching sheets a drop shadow is a
    dark band down the seam — the one place the eye should read continuity. */

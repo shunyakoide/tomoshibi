@@ -126,6 +126,12 @@ for (const ns of ["color-*", "text-*", "radius-*", "leading-*", "tracking-*", "s
         fail.push(`${f}:${i + 1}  ${m[0]} — add a --${m[1]}-* step to @theme and use it`);
       }
       for (const m of line.matchAll(/\b((?:leading|tracking|shadow)-[a-z0-9-]+)/g)) usedSteps.add(m[1]);
+      // main.tsx's crash screen keeps literal colours on purpose: it must not depend on the theme.
+      if (!f.endsWith("main.tsx")) {
+        for (const m of line.matchAll(/\b[a-z]+-\[(?:#|rgba?\(|color:)[^\]]*\]|\b[a-z]+-[a-z-]+\/\d+\b/g)) {
+          fail.push(`${f}:${i + 1}  ${m[0]} — use a --color-* token`);
+        }
+      }
     });
   }
   css.forEach((line, i) => {

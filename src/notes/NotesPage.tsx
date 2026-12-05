@@ -6,7 +6,7 @@ import { getNote, listNotes } from "./content.ts";
 import type { NoteSlug } from "./slugs.ts";
 import type { Lang } from "../i18n.ts";
 
-const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:auto-phrase] print:static print:overflow-visible print:bg-[#fff]";
+const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:auto-phrase] print:static print:overflow-visible print:bg-card";
 const CLOSE = "fixed top-12 right-16 z-1 w-36 h-36 p-0 flex items-center justify-center "
   + "bg-panel border-none border-[currentColor] rounded-full cursor-pointer font-sans text-2xl leading-none text-faint "
   + "shadow-edge hover:bg-card hover:text-text print:hidden";
@@ -15,7 +15,7 @@ const EYEBROW = "mt-0 mx-0 mb-6 font-mono text-sm font-semibold tracking-xl uppe
 const TITLE = "mt-0 mx-0 mb-10 text-3xl font-bold text-head";
 const GALLERY = "list-none mt-24 mx-0 mb-0 p-0 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-12";
 const CARD = "group block h-full bg-card border border-card-edge rounded-2xl overflow-hidden text-text no-underline "
-  + "hover:border-accent-45 hover:bg-[#fffaf5]";
+  + "hover:border-accent-45 hover:bg-hover";
 
 export function NotesIndexPage({ lang, onClose, onOpen }: {
   lang: Lang; onClose: () => void; onOpen: (slug: NoteSlug) => void;

@@ -116,7 +116,7 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
     // written the seen flag, so the card never came back on its own.
     <div onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
       className="fixed inset-0 z-50 flex justify-center overflow-y-auto p-20
-        bg-[rgba(43,36,26,0.42)] backdrop-blur-[3px]">
+        bg-scrim backdrop-blur-[3px]">
       <div ref={cardRef} role="dialog" aria-modal="true" aria-label={t("はじめかた")}
         /* `m-auto` centres this, NOT the overlay's align-items: centred by align-items a card
            taller than the window overflows in BOTH directions, and a scroll container cannot reach
@@ -200,7 +200,7 @@ export default function Welcome({ route = null, onPick, onClose, onGuide }: {
                   rounded-lg cursor-pointer bg-card text-text border border-accent-45
                   shadow-accent-sm font-sans
                   transition-[background-color,border-color,box-shadow] duration-[130ms]
-                  hover:bg-[#fffaf5] hover:border-accent hover:shadow-accent-lg
+                  hover:bg-hover hover:border-accent hover:shadow-accent-lg
                   active:shadow-accent-xs active:translate-y-[1px]
                   aria-[current=true]:bg-accent-06 aria-[current=true]:border-accent">
                 <b className="flex items-center gap-5 text-md font-bold

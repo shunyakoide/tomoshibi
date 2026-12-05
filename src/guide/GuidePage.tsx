@@ -34,7 +34,7 @@ import type { Route } from "../types.ts";
 const CARD = "bg-card border border-card-edge rounded-2xl pt-10 px-12 pb-12 "
   + "print:[break-inside:avoid] print:shadow-none";
 const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:auto-phrase] "
-  + "print:static print:overflow-visible print:bg-[#fff]";
+  + "print:static print:overflow-visible print:bg-card";
 const CLOSE = "fixed top-12 right-16 z-1 w-36 h-36 p-0 flex items-center justify-center "
   + "bg-panel border-none border-[currentColor] rounded-full cursor-pointer font-sans text-2xl leading-none text-faint "
   + "shadow-edge hover:bg-card hover:text-text print:hidden";
@@ -65,11 +65,11 @@ const STEP_LI = "bg-card border border-card-edge rounded-2xl grid items-start ga
 const STEP_LI_SPLIT = "print:[break-inside:auto]";
 const STEP_LI_WHOLE = "print:[break-inside:avoid]";
 const STEP_H3 = "flex items-center gap-10 mt-2 mx-0 mb-8 text-xl font-bold text-head";
-const STEP_NUM = "flex-none w-24 h-24 rounded-full bg-accent text-[#fff] flex "
+const STEP_NUM = "flex-none w-24 h-24 rounded-full bg-accent text-on-accent flex "
   + "items-center justify-center text-base font-bold";
 const WAY_UL = "list-none mt-16 mx-0 mb-0 p-0 flex flex-col gap-20";
 const BANNER = "group flex items-stretch gap-14 overflow-hidden bg-card border border-card-edge "
-  + "rounded-2xl text-text no-underline hover:border-accent-45 hover:bg-[#fffaf5] print:hidden";
+  + "rounded-2xl text-text no-underline hover:border-accent-45 hover:bg-hover print:hidden";
 
 export default function GuidePage({ lang, route, onRoute, onClose, onGoPrint, onGoNote }: {
   lang: Lang; route: Route; onRoute: (r: Route) => void; onClose: () => void; onGoPrint: () => void;

@@ -43,6 +43,11 @@ export const UI = {
   // are left to what is not read as text — carets, units, the close ×, disabled controls.
   fine: "#7c6e56",
   card: "#fff", cardEdge: "rgba(59,52,43,0.09)", warn: "#c23c12",
+  onAccent: "#fff", hover: "#fffaf5", ground: "#f2ecdf", page: "#ece8e2", ink: "#242019",
+  boxEdge: "rgba(59,52,43,0.3)", sheetEdge: "rgba(59,52,43,0.14)",
+  glass: "rgba(255,255,255,0.82)", scrim: "rgba(43,36,26,0.42)",
+  // Text over the dark lit view, where the warm greys above do not read.
+  darkText: "#8a8a96", darkFaint: "#6f6f7a", darkWarn: "#e0a060",
 };
 
 const rgba = (hex: string, a: number) => {

@@ -314,7 +314,7 @@ export default function TomoshibiStudio() {
   return (
     <TContext.Provider value={t}>
       <div className="flex flex-row max-narrow:flex-col h-full overflow-hidden
-        bg-[#f2ecdf] text-text font-sans">
+        bg-ground text-text font-sans">
         {chipBar}
         {viewport}
         {pointBar}

@@ -162,8 +162,8 @@ export function Checkbox({ checked, onToggle, label }: {
       className="group flex items-center gap-9 w-full min-h-44 py-8 text-left bg-transparent
         border-0 [font:inherit] cursor-pointer">
       <span aria-hidden="true"
-        className="w-18 h-18 flex-none rounded-xs text-base text-[#fff] flex items-center
-          justify-center bg-card border border-[rgba(59,52,43,0.3)]
+        className="w-18 h-18 flex-none rounded-xs text-base text-on-accent flex items-center
+          justify-center bg-card border border-box-edge
           group-aria-checked:bg-accent group-aria-checked:border-transparent">{checked ? "✓" : ""}</span>
       <span className="text-base text-text">{typeof label === "string" ? t(label) : label}</span>
     </button>
@@ -184,7 +184,7 @@ export function Button({ onClick, disabled, title, className = "", children }: {
     <button onClick={onClick} disabled={disabled} title={title}
       className={`${className} flex items-center gap-5 h-32 px-12 rounded-md font-sans text-base font-semibold
         whitespace-nowrap cursor-pointer transition-[background-color,border-color] duration-[130ms]
-        border bg-card text-accent border-accent/40 hover:bg-[#fffaf5] hover:border-accent/55
+        border bg-card text-accent border-accent-4 hover:bg-hover hover:border-accent-55
         disabled:bg-transparent disabled:text-faintest disabled:border-card-edge
         disabled:opacity-55 disabled:cursor-default`}>
       {children}
@@ -210,7 +210,7 @@ export function Badge({ children }: { children: React.ReactNode }) {
  */
 export const SEG_SKIN = "rounded-md cursor-pointer bg-card text-text border border-card-edge "
   + "font-sans text-base font-semibold hover:border-accent-45 "
-  + "aria-pressed:bg-accent aria-pressed:text-[#fff] aria-pressed:border-accent";
+  + "aria-pressed:bg-accent aria-pressed:text-on-accent aria-pressed:border-accent";
 
 // The same option for a SETTING rather than a mode: pressed is a tinted outline, not a fill, so it
 // does not outshout what the page is about. Spelled out in full rather than built from SEG_SKIN —
@@ -242,7 +242,7 @@ export function CTA({ label, onClick, outline }: { label: string; onClick: () =>
       className={`w-full p-12 rounded-lg cursor-pointer font-sans text-md font-bold
         tracking-lg hover:brightness-[1.06] ${outline
           ? "bg-card text-accent border border-accent-5 shadow-none"
-          : "bg-accent text-[#fff] border-0 shadow-cta"}`}>
+          : "bg-accent text-on-accent border-0 shadow-cta"}`}>
       {t(label)}
     </button>
   );

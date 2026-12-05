@@ -80,7 +80,7 @@ export default function PagePreview({ p, matT, mold, washiOpts }: {
         ))}
       </div>
       <div className="flex-none pt-8 px-20 pb-12 text-sm leading-md font-semibold text-text
-        bg-[rgba(255,255,255,0.82)] border-t border-edge backdrop-blur-[4px]">
+        bg-glass border-t border-edge backdrop-blur-[4px]">
         {t("型紙プレビュー · 段ボール {n} ページ + 和紙 {w} ページ", { n: pages, w: washi.pages })}
         <span className="font-normal"> — {t("画面上は原寸ではありません。PDF をダウンロードして原寸で印刷してください。")}</span>
       </div>
