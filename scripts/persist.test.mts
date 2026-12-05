@@ -527,18 +527,23 @@ t("non-object JSON → null", P.parseImport("42") === null);
 // ---- every warning can fire, and a fresh state fires none ----
 // A warning that cannot fire is the same lie as a gate that passes on anything (`buildAlerts`'
 // removed koma-wall alert). One design per key; a key added to `buildAlerts` belongs in this list.
+// Each design goes through a save and reload first: a raw preset can carry a mouth the editor
+// would not let you draw, and a warning that fires only there is still one nobody sees.
 {
   const { figures, buildAlerts } = await import("../src/studio/derived.ts");
   const { makeT } = await import("../src/i18n.ts");
   const { PRESETS } = await import("../src/config.ts");
   const tr = makeT("ja");
   const preset = (key: string) => PRESETS.find((x) => x.key === key)!;
-  const keys = (s: SavedState) => buildAlerts(figures(s.p, { ...s, t: tr }),
-    { isLit: false, bedRules: s.route === "stl", bedW: s.bedW, bedD: s.bedD, t: tr }).map((a) => a.key);
+  const keys = (raw: SavedState) => {
+    const s = P.sanitizeSaved(JSON.parse(P.serializeState(raw)))!;
+    return buildAlerts(figures(s.p, { ...s, t: tr }),
+      { isLit: false, bedRules: s.route === "stl", bedW: s.bedW, bedD: s.bedD, t: tr }).map((a) => a.key);
+  };
   const paper = (p: Partial<SavedState["p"]>, matT = FRESH.matT): SavedState => ({ ...FRESH, route: "paper", matT, p: { ...FRESH.p, ...p } });
   const cases: [string, SavedState][] = [
     ["bed", { ...FRESH, bedW: 120, bedD: 120 }],
-    ["ribs", paper(preset("egg"), 10)],
+    ["ribs", paper({ ...preset("egg"), boards: 12 }, 10)],
     ["mouth", paper({ ...preset("barrel"), boards: 16 }, 10)],
     ["sheet", paper({ pts: FRESH.p.pts.map((q) => ({ ...q, r: q.r * 2 })) })],
     ["pull", paper(preset("hiramaru"))],
