@@ -98,5 +98,17 @@ for (const [preset, h, bed] of [["barrel", 300, 256], ["egg", 150, 100], ["egg",
     if (!x.fits && x.angle % 45 !== 0) bad(`${tag}: ${x.label} does not fit and lies at ${x.angle}°`);
 }
 
+// ---- 6. A part that fits no bed does not push the others off theirs ----
+// The rings share one group; sized by the bigger (which fits nowhere), its cells were wider than
+// the bed and the smaller ring, which fits, was drawn off the plate.
+for (const [preset, h, bed] of [["egg", 150, 100], ["egg", 150, 110], ["barrel", 300, 256]] as const) {
+  const tag = `${preset} h${h} bed${bed}`;
+  const all = plates(design(preset, h), 2, bed);
+  for (const x of all) {
+    if (x.fits && !inside(x.at, bed, BED_MARGIN)) bad(`${tag}: ${x.label} fits the bed but is drawn off it`);
+    if (!x.fits && all.filter((y) => y.plate === x.plate).length > 1) bad(`${tag}: ${x.label} does not fit but shares plate ${x.plate}`);
+  }
+}
+
 console.log(fail ? `\n${fail} FAIL` : "\n0 FAIL");
 process.exit(fail ? 1 : 0);

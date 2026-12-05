@@ -71,34 +71,42 @@ const GAP = 8;   // spacing between parts on a print plate (mm)
 
 /**
  * Lay groups of parts onto plates: each group in equal cells sized by its largest part, centred on
- * the bed, spilling onto further plates when full; a new group starts a new plate. Returns one
- * placement per part, in the order given, and the number of plates.
+ * the bed, spilling onto further plates when full; a new group starts a new plate. A part that fits
+ * no bed gets a plate of its own, centred, so the cells are sized by the parts that do fit and
+ * those stay on their plate. Returns one placement per part, in the order given, and the number of
+ * plates.
  */
 export function layoutPlates(groups: Pt[][][], W: number, D: number): { placements: Placement[][]; plates: number } {
   let plates = 0;
   const placements = groups.map((items) => {
-    if (!items.length) return [];
     const parts = items.map((pts) => {
       const { fits, angle } = fitOnBed(pts, W, D);
       return { fits, angle, ...turned(pts, angle) };
     });
-    const mW = Math.max(...parts.map((x) => x.w)), mD = Math.max(...parts.map((x) => x.d));
-    const cW = mW + GAP, cD = mD + GAP;
-    const cols = Math.max(1, Math.floor((W - GAP) / cW));
-    const rows = Math.max(1, Math.floor((D - GAP) / cD));
-    const per = cols * rows;
-    const out = parts.map((pt, i): Placement => {
-      const onPlate = Math.min(per, parts.length - Math.floor(i / per) * per);   // parts on this plate
-      const uc = Math.min(cols, onPlate), ur = Math.ceil(onPlate / cols);        // columns/rows actually used
-      const gridW = uc * cW - GAP, gridD = ur * cD - GAP;
-      const ox = Math.max(BED_MARGIN, (W - gridW) / 2), oy = Math.max(BED_MARGIN, (D - gridD) / 2);   // centre on the bed
-      return {
-        plate: plates + Math.floor(i / per), angle: pt.angle, fits: pt.fits,
-        dx: ox + ((i % per) % cols) * cW + (mW - pt.w) / 2 - pt.x0,
-        dy: oy + Math.floor((i % per) / cols) * cD + (mD - pt.d) / 2 - pt.y0,
-      };
+    const out: Placement[] = [];
+    const fit = parts.map((x, i) => ({ ...x, i })).filter((x) => x.fits);
+    if (fit.length) {
+      const mW = Math.max(...fit.map((x) => x.w)), mD = Math.max(...fit.map((x) => x.d));
+      const cW = mW + GAP, cD = mD + GAP;
+      const cols = Math.max(1, Math.floor((W - GAP) / cW));
+      const rows = Math.max(1, Math.floor((D - GAP) / cD));
+      const per = cols * rows;
+      fit.forEach((pt, i) => {
+        const onPlate = Math.min(per, fit.length - Math.floor(i / per) * per);   // parts on this plate
+        const uc = Math.min(cols, onPlate), ur = Math.ceil(onPlate / cols);      // columns/rows actually used
+        const gridW = uc * cW - GAP, gridD = ur * cD - GAP;
+        const ox = Math.max(BED_MARGIN, (W - gridW) / 2), oy = Math.max(BED_MARGIN, (D - gridD) / 2);   // centre on the bed
+        out[pt.i] = {
+          plate: plates + Math.floor(i / per), angle: pt.angle, fits: true,
+          dx: ox + ((i % per) % cols) * cW + (mW - pt.w) / 2 - pt.x0,
+          dy: oy + Math.floor((i % per) / cols) * cD + (mD - pt.d) / 2 - pt.y0,
+        };
+      });
+      plates += Math.ceil(fit.length / per);
+    }
+    parts.forEach((pt, i) => {
+      if (!pt.fits) out[i] = { plate: plates++, angle: pt.angle, fits: false, dx: (W - pt.w) / 2 - pt.x0, dy: (D - pt.d) / 2 - pt.y0 };
     });
-    plates += Math.ceil(parts.length / per);
     return out;
   });
   return { placements, plates };
