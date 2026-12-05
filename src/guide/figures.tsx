@@ -1,7 +1,8 @@
 // Everything the page renders comes from `GUIDE_P` and nothing from the design on screen, which is
 // what makes the guide a manual rather than a report on your lantern.
 import { DEFAULTS } from "../config.ts";
-import { paperP } from "../papercraft.ts";
+import { BUILD_ROUTES } from "../buildRoute.ts";
+import type { Design, Route } from "../types.ts";
 import { useEffect, useRef } from "react";
 import { figureImage, moves, playFigure } from "../three/figures.ts";
 import { PARTS, KIT_FIGS, STEPS } from "./content.ts";
@@ -13,7 +14,7 @@ import type { T } from "../i18n.ts";
  * being edited: the page explains a method, and a method does not change shape. The cardboard route
  * keeps its own copy, at a representative thickness rather than the `matT` the user measured, because
  * that route cuts a genuinely different mold (smooth outer edge, no lightening windows, no tab dent —
- * `paperP`).
+ * `BuildRoute.mold`).
  *
  * **The leg sockets are pinned ON here, whatever `DEFAULTS` says.** With them off, `needs()` quietly
  * dropped the whole third way of lighting it — figure and all — off a page whose only job is to show
@@ -22,7 +23,10 @@ import type { T } from "../i18n.ts";
  */
 const GUIDE_MAT_T = 3;                                    // mm, ordinary single-wall cardboard
 const GUIDE_BASE = { ...DEFAULTS, legSockets: true };
-export const GUIDE_P = { stl: GUIDE_BASE, paper: paperP(GUIDE_BASE, GUIDE_MAT_T) };
+export const GUIDE_P: Record<Route, Design> = {
+  stl: BUILD_ROUTES.stl.mold(GUIDE_BASE, GUIDE_MAT_T),
+  paper: BUILD_ROUTES.paper.mold(GUIDE_BASE, GUIDE_MAT_T),
+};
 
 const WELL = "flex items-center justify-center overflow-hidden rounded-lg ";
 /* A part or kit thumbnail sits on the card's own ground, so it draws no box of its own; a step's

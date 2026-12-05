@@ -15,7 +15,8 @@ import {
   ringLegsFit, ribPullFit, ribMouthBand,
   washiGore,
 } from "../geometry.ts";
-import { paperFit, paperP, templateOverflow } from "../papercraft.ts";
+import { paperFit } from "../papercraft.ts";
+import { BUILD_ROUTES, templateOverflow } from "../buildRoute.ts";
 import { fitOnBed } from "../bed.ts";
 import { printParts, type PartKey } from "../parts.ts";
 import { LIMITS } from "../config.ts";
@@ -30,10 +31,9 @@ type Machine = {
   washiSide: number; washiEnd: number; t: T;
 };
 
-// The mold this route actually makes: on cardboard `paperP`, not the design on screen, since thick
-// material sets the board thickness and can clamp the rib count. The washi panel is one rib-to-rib
-// bay wide, so it must be cut for that mold — as must the pull-out check further down.
-const moldOf = (p: Design, route: Route, matT: number) => (route === "paper" ? paperP(p, matT) : p);
+// The mold this route actually makes (see `BuildRoute.mold`). The washi panel is one rib-to-rib bay
+// wide, so it must be cut for that mold — as must the pull-out check further down.
+const moldOf = (p: Design, route: Route, matT: number) => BUILD_ROUTES[route].mold(p, matT);
 
 // Real footprint of every printed part. Actual bounding boxes rather than "rib along depth, base
 // along width", which broke on non-square (W≠D) beds: the fit test can then use a 90° turn or a
@@ -67,7 +67,7 @@ function heightLimitOf(p: Design, bedFit: BedFit, bedW: number, bedD: number) {
 // every way out of it (fewer ribs, thinner material, a wider opening) is a control you reach for
 // while designing. What it still reports is the rib-count clamp; the koma wall it used to warn about
 // is now the GEOMETRY's promise (see `buildAlerts`).
-const fitOf = (p: Design, route: Route, matT: number) => (route === "paper" ? paperFit(p, matT) : null);
+const fitOf = (p: Design, route: Route, matT: number) => (BUILD_ROUTES[route].printed ? null : paperFit(p, matT));
 
 type Heavy = {
   moldSrc: Design; washiOpts: { side: number; end: number };
@@ -99,9 +99,8 @@ export function useFigures(p: Design, m: Machine) {
   const washiOpts = useMemo(() => ({ side: washiSide, end: washiEnd }), [washiSide, washiEnd]);
   // Washi panel figures for the readout. A 0.5mm meridian sweep, so memoized (dragging re-renders
   // constantly).
-  // `moldSrc`, NOT `p`: the panel the readout describes has to be the panel the PDF cuts, and
-  // `downloadPaperKit` has always passed `moldSrc`. Reading `p` here made the two disagree the
-  // moment `maxBoards` clamped the count — at matT 8 the screen said 80x223 x8 while the file in
+  // `moldSrc`, NOT `p`: the panel the readout describes has to be the panel the PDF cuts, which the
+  // kit builds from the same `BuildRoute.mold`. Reading `p` here made the two disagree the moment `maxBoards` clamped the count — at matT 8 the screen said 80x223 x8 while the file in
   // the ZIP was 124x223 x5, understating the width by 55%.
   const washiG = useMemo(() => washiGore(moldSrc, washiOpts), [moldSrc, washiOpts]);
   // Whether this opening has room for the sockets at all — asked apart from the checkbox, so the
@@ -142,7 +141,7 @@ function assemble(p: Design, m: Machine, h: Heavy) {
   const ribBaseOver = !ribFits || !fitOnBed(base, bedW, bedD).fits;
   // Board left where a rib passes the narrower mouth — cardboard only: on the 3D route the hub is not
   // sized from the material and this never binds.
-  const mouthBand = route === "paper" ? ribMouthBand(moldSrc) : null;
+  const mouthBand = BUILD_ROUTES[route].printed ? null : ribMouthBand(moldSrc);
   return {
     maxDia, washiG: h.washiG, legsFit: h.legsFit, topOpen, botOpen, overParts,
     ribFits, ribLen, ribBaseOver, heightLimit: h.heightLimit, fit: h.fit, washiOpts: h.washiOpts, moldSrc,

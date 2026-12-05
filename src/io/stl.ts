@@ -8,11 +8,6 @@ import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import { zipSync } from "fflate";
 import type { Zippable } from "fflate";
 
-/** One exported STL: the filename it lands in the ZIP under, and the geometries merged into it. */
-export type Part = { name: string; geos: THREE.BufferGeometry[] };
-/** A file bundled as-is beside the STLs (the washi PDF, the design JSON). */
-export type ExtraFile = { name: string; bytes: Uint8Array };
-
 // Binary STL (ArrayBuffer) from one or more geometries merged into a single solid. STLExporter
 // walks an Object3D, so they are wrapped in throwaway meshes whose matrixWorld is identity — the
 // vertices go out exactly as geometry.ts placed them.
@@ -40,11 +35,4 @@ export function downloadFile(data: BlobPart, filename: string, mime = "applicati
 // way — one download each, the washi PDF a separate file inside rather than pages spliced in.
 export function zipBundle(files: Zippable, filename: string): void {
   downloadFile(zipSync(files), filename, "application/zip");
-}
-
-export function exportZip(parts: Part[], filename: string, extraFiles: ExtraFile[] = []): void {
-  const files: Record<string, Uint8Array> = {};
-  for (const pt of parts) files[pt.name] = new Uint8Array(buildSTL(pt.geos));
-  for (const f of extraFiles) files[f.name] = f.bytes;
-  zipBundle(files, filename);
 }
