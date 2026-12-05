@@ -10,25 +10,29 @@ import { figures, buildAlerts } from "../src/studio/derived.ts";
 import { FRESH } from "../src/studio/persist.ts";
 import { PRESETS, DEFAULTS } from "../src/config.ts";
 import { makeT } from "../src/i18n.ts";
-import { layoutPlates, placed, BED_MARGIN, type Pt } from "../src/bed.ts";
-import { printParts, ribRange, footprint } from "../src/parts.ts";
+import { layoutPlates, placed, hull, BED_MARGIN, type Pt } from "../src/bed.ts";
+import { printParts, ribRange, footprint, PLATE_GROUP } from "../src/parts.ts";
+import { ribOutline2D } from "../src/geometry.ts";
 import type { Design } from "../src/types.ts";
 
 let fail = 0;
 const bad = (msg: string) => { console.log("FAIL:", msg); fail++; };
 const ja = makeT("ja");
 
-const design = (preset: string, height: number): Design => ({ ...DEFAULTS, ...PRESETS.find((x) => x.key === preset)!, height });
+// `wide` scales the silhouette's radii: at ×2 the rib, not the base, is what limits the height.
+const design = (preset: string, height: number, wide = 1): Design => {
+  const pr = PRESETS.find((x) => x.key === preset)!;
+  return { ...DEFAULTS, ...pr, height, pts: pr.pts.map((q) => ({ ...q, r: q.r * wide })) };
+};
 const fig = (p: Design, bed: number) => figures(p, { ...FRESH, bedW: bed, bedD: bed, route: "stl", t: ja });
 const bedAlert = (p: Design, bed: number) =>
   buildAlerts(fig(p, bed), { isLit: false, bedRules: true, bedW: bed, bedD: bed, t: ja }).find((a) => a.key === "bed");
 
-// The print view's plates: one group per kind of part, the two rings sharing one (`buildPrint`).
-const GROUP = { rib: "rib", koma: "koma", stand: "stand", board: "board", ringBot: "ring", ringTop: "ring" } as const;
+// The print view's plates, grouped as `buildPrint` groups them.
 function plates(p: Design, ribs: number, bed: number) {
   const groups = new Map<string, { label: string; pts: Pt[] }[]>();
   for (const x of printParts(p, ribRange(ribs))) {
-    const g = GROUP[x.key];
+    const g = PLATE_GROUP[x.key];
     groups.set(g, [...(groups.get(g) ?? []), { label: x.label, pts: footprint(x.geo) }]);
   }
   const parts = [...groups.values()];
@@ -40,13 +44,15 @@ const inside = (pts: Pt[], bed: number, m: number) => pts.every(([x, y]) => x >=
 // ---- 1. Following the height hint clears the warning ----
 // The limit is the tallest body at which the rib and the base both fit, so at that height neither
 // may be reported; the hint used to round the base's length and quote the current height back.
-for (const [preset, h, bed] of [["barrel", 265, 256], ["barrel", 300, 220], ["barrel", 420, 350], ["egg", 300, 256], ["hiramaru", 330, 256]] as const) {
-  const tag = `${preset} h${h} bed${bed}`;
-  const f = fig(design(preset, h), bed);
+for (const [preset, h, bed, wide] of [["barrel", 265, 256, 1], ["barrel", 300, 220, 1], ["barrel", 420, 350, 1], ["egg", 300, 256, 1], ["hiramaru", 330, 256, 1], ["barrel", 300, 256, 2], ["hiramaru", 300, 256, 2]] as const) {
+  const tag = `${preset}${wide > 1 ? ` ×${wide}` : ""} h${h} bed${bed}`;
+  const f = fig(design(preset, h, wide), bed);
   if (!f.ribBaseOver) { bad(`${tag}: expected the rib or the base to overflow`); continue; }
   if (f.heightLimit >= h) bad(`${tag}: the hint quotes ${f.heightLimit}mm, not below the current height`);
-  const after = fig(design(preset, f.heightLimit), bed);
+  const after = fig(design(preset, f.heightLimit, wide), bed);
   if (after.ribBaseOver) bad(`${tag}: at the suggested ${f.heightLimit}mm the rib or the base still overflows`);
+  // …and it is the tallest such height, not merely a safe one.
+  if (!fig(design(preset, f.heightLimit + 1, wide), bed).ribBaseOver) bad(`${tag}: ${f.heightLimit + 1}mm fits too, so ${f.heightLimit}mm is not the limit`);
 }
 
 // ---- 2. A part height does not shorten is named in the hint ----
@@ -64,6 +70,21 @@ for (const [preset, h, bed] of [["barrel", 265, 256], ["barrel", 300, 220], ["ba
 for (const [preset, h, bed] of [["egg", 217, 256], ["egg", 218, 256], ["egg", 157, 180], ["hiramaru", 400, 420]] as const)
   for (const x of plates(design(preset, h), 1, bed))
     if (x.fits && !inside(x.at, bed, BED_MARGIN)) bad(`${preset} h${h} bed${bed}: ${x.label} fits the bed but is drawn off it`);
+
+// ---- 4. A bowed rib is judged by its outline, not its bounding box ----
+// Tilted 45° the rib fits well past the height its bounding box allows, and the preview draws it
+// fitting, so neither the warning nor the height hint may hold it to the box.
+for (const [preset, h] of [["egg", 270], ["egg", 285], ["barrel", 300], ["hiramaru", 300]] as const) {
+  const f = fig(design(preset, h), 256);
+  if (!f.ribFits) bad(`${preset} h${h} bed256: the rib is reported over the bed, though it fits tilted`);
+}
+// The height limit reads the rib's 2D outline, the warning its solid: the two must be one shape.
+for (const preset of ["egg", "barrel", "hiramaru"]) {
+  const p = design(preset, 270);
+  const ext = (pts: Pt[]) => [0, 1].map((i) => Math.max(...pts.map((q) => q[i])) - Math.min(...pts.map((q) => q[i])));
+  const [a, b] = [ext(hull(ribOutline2D(p))), ext(footprint(printParts(p, [0])[0].geo))];
+  if (Math.abs(a[0] - b[0]) > 0.01 || Math.abs(a[1] - b[1]) > 0.01) bad(`${preset}: rib outline ${a} and solid ${b} differ`);
+}
 
 console.log(fail ? `\n${fail} FAIL` : "\n0 FAIL");
 process.exit(fail ? 1 : 0);

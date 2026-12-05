@@ -5,7 +5,7 @@ import {
   standCollarTop, standSaddleH, standSlotSep, ringGeometry, ringLegs, wireRingGeometry, hoopTurn, washiSurface, seatTicks2D,
 } from "../geometry.ts";
 import { layoutPlates } from "../bed.ts";
-import { printParts, printedRibs, ribRange, footprint, type PartKey } from "../parts.ts";
+import { printParts, printedRibs, ribRange, footprint, PLATE_GROUP, type PartKey } from "../parts.ts";
 import { ribGeo } from "./figures/mold.ts";
 import { BUILD_ROUTES } from "../buildRoute.ts";
 import { higoGeometries } from "./higo.ts";
@@ -265,22 +265,15 @@ function buildMold(s: ViewportState, p: Design, viewChanged: boolean, stand: boo
 
 // ---- print: every part laid flat on plates ----
 function buildPrint(s: ViewportState, p: Design, { printRibs, bedW, bedD }: Pick<SceneOpts, "printRibs" | "bedW" | "bedD">): void {
-  // Material and plate group per part. Each group is packed separately, matching how the STLs are
-  // exported; the base plate's length follows the body height, so it gets its own plate, keeping the
-  // post placement fixed. The two rings share one. Keyed by `PartKey`, so a new part does not
-  // compile until it has a place here.
-  const look: Record<PartKey, { mat: THREE.Material; group: string }> = {
-    rib: { mat: s.ribMat, group: "rib" },
-    koma: { mat: s.komaMat, group: "koma" },
-    stand: { mat: s.standMat, group: "stand" },
-    board: { mat: s.standMat, group: "board" },
-    ringBot: { mat: s.komaMat, group: "ring" },
-    ringTop: { mat: s.komaMat, group: "ring" },
+  // Material per part; the plate groups are `PLATE_GROUP`'s. Keyed by `PartKey`, so a new part does
+  // not compile until it has a place here.
+  const look: Record<PartKey, THREE.Material> = {
+    rib: s.ribMat, koma: s.komaMat, stand: s.standMat, board: s.standMat, ringBot: s.komaMat, ringTop: s.komaMat,
   };
   const groups = new Map<string, PrintPart[]>();   // insertion order = kit order
   for (const x of printParts(p, ribRange(printedRibs(p, printRibs)))) {
-    const { mat, group } = look[x.key];
-    groups.set(group, [...(groups.get(group) ?? []), { geo: x.geo, mat }]);
+    const group = PLATE_GROUP[x.key];
+    groups.set(group, [...(groups.get(group) ?? []), { geo: x.geo, mat: look[x.key] }]);
   }
   // Placed by the same fit test the overflow warning uses (axis-aligned when that fits, else ≈45° on
   // a square bed).

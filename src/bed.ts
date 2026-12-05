@@ -5,6 +5,23 @@
 /** A point in a part's own bed plane (mm). A part's footprint is a list of them. */
 export type Pt = [number, number];
 
+/** Convex hull (Andrew's monotone chain), counter-clockwise. A part turns on the bed as its hull does. */
+export function hull(pts: Pt[]): Pt[] {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p;
+  const cross = (o: Pt, a: Pt, b: Pt) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (q: Pt[]) => {
+    const out: Pt[] = [];
+    for (const x of q) {
+      while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], x) <= 0) out.pop();
+      out.push(x);
+    }
+    out.pop();
+    return out;
+  };
+  return [...half(p), ...half(p.reverse())];
+}
+
 // Kept clear at each bed edge, by the fit test and the preview alike: a printer rarely prints right
 // up to the edge, and a preview that pads the edge while the test does not shows a "fitting" part
 // hanging off it.

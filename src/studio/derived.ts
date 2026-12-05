@@ -3,21 +3,22 @@
  * no view state — `isLit` / `bedRules` / `paperPreview` are view predicates and stay with the view.
  *
  * The memo boundaries are the point. `washiG` sweeps a 0.5mm meridian, `bedFit` builds five
- * geometries, `heightLimit` walks up to 1,941 heights: all of it runs once per design change, in the
- * studio, and NOT once per panel section — which is what would happen if these moved into the
- * components that read them, since the inspector unmounts in lit view and on every route switch.
+ * geometries, `heightLimit` builds a rib outline and a base for each of about a dozen heights: all
+ * of it runs once per design change, in the studio, and NOT once per panel section — which is what
+ * would happen if these moved into the components that read them, since the inspector unmounts in
+ * lit view and on every route switch.
  *
  * Not named `figures.ts`: `three/figures.ts` is the guide's off-screen drawings.
  */
 import { useMemo } from "react";
 import {
-  maxRadius, outerR, standBoardLength,
+  maxRadius, outerR, ribOutline2D, boardGeometry,
   ringLegsFit, ribPullFit, ribMouthBand,
   washiGore,
 } from "../geometry.ts";
 import { paperFit } from "../papercraft.ts";
 import { BUILD_ROUTES, templateOverflow } from "../buildRoute.ts";
-import { fitOnBed, type Pt } from "../bed.ts";
+import { fitOnBed, hull } from "../bed.ts";
 import { printParts, footprint, type PartKey } from "../parts.ts";
 import { LIMITS } from "../config.ts";
 import type { T } from "../i18n.ts";
@@ -35,33 +36,32 @@ type Machine = {
 // wide, so it must be cut for that mold — as must the pull-out check further down.
 const moldOf = (p: Design, route: Route, matT: number) => BUILD_ROUTES[route].mold(p, matT);
 
-// Real footprint of every printed part. Actual bounding boxes rather than "rib along depth, base
-// along width", which broke on non-square (W≠D) beds: the fit test can then use a 90° turn or a
-// diagonal tilt, per part. One rib stands for all of them.
+// Real footprint of every printed part: its outline's convex hull, so a bowed rib tilts into the
+// corner it actually fills rather than its bounding box. One rib stands for all of them.
 const bedFitOf = (p: Design) => printParts(p, [0]).map((x) => {
-  const pts = footprint(x.geo), b = x.geo.boundingBox!;
-  return { key: x.key, label: x.label, pts, dim: [b.max.x - b.min.x, b.max.y - b.min.y] as [number, number] };
+  const pts = footprint(x.geo), span = (i: 0 | 1) => Math.max(...pts.map((q) => q[i])) - Math.min(...pts.map((q) => q[i]));
+  return { key: x.key, label: x.label, pts, dim: [span(0), span(1)] as [number, number] };
 });
 type BedFit = ReturnType<typeof bedFitOf>;
 const dimOf = (bedFit: BedFit, key: PartKey) => bedFit.find((x) => x.key === key)!.dim;
 
-const rect = (w: number, d: number): Pt[] => [[0, 0], [w, 0], [w, d], [0, d]];
-
-// Tallest body at which BOTH length-driven parts still fit (usually the rib: wider than the base,
-// so it hits the diagonal limit sooner). Widths don't depend on height, so heights are tested
-// without rebuilding geometry, and fit is monotonic in height — walk up, stop at the first miss.
-function heightLimitOf(p: Design, bedFit: BedFit, bedW: number, bedD: number) {
-  const ribW = Math.min(...dimOf(bedFit, "rib")), baseW = Math.min(...dimOf(bedFit, "board"));
-  const baseConst = standBoardLength(p) - p.height;   // base length minus height; unrounded, or the limit lands 1mm over
+// Tallest body at which BOTH length-driven parts still fit, judged on their real outlines at each
+// height — the same footprints the warning and the preview use, so following the hint clears the
+// warning. Fit is monotonic in height, so a bisection over `LIMITS.height` finds it. The rib is
+// its 2D outline (the shape its geometry extrudes), a fraction of the cost of building the solid.
+function heightLimitOf(p: Design, bedW: number, bedD: number) {
+  const fits = (height: number) => {
+    const q = { ...p, height };
+    return fitOnBed(hull(ribOutline2D(q)), bedW, bedD).fits && fitOnBed(footprint(boardGeometry(q)), bedW, bedD).fits;
+  };
+  let lo: number = LIMITS.height[0], hi: number = LIMITS.height[1];
   // 0 = no height fits at all: the parts are too WIDE, and the hint then stays away rather than
   // telling someone to shrink a body that was never the problem. (Seeded with the minimum it read
   // "→ reduce to 60mm" for a ⌀1.1m design.)
-  let limit = 0;
-  for (let h = LIMITS.height[0]; h <= LIMITS.height[1]; h++) {
-    if (!fitOnBed(rect(ribW, h + 2 * p.tabLen), bedW, bedD).fits || !fitOnBed(rect(baseW, h + baseConst), bedW, bedD).fits) break;
-    limit = h;
-  }
-  return limit;
+  if (!fits(lo)) return 0;
+  if (fits(hi)) return hi;
+  while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (fits(mid)) lo = mid; else hi = mid; }
+  return lo;
 }
 
 // The cardboard counterpart to the bed-overflow check. Deliberately NOT limited to the print view:
@@ -86,7 +86,7 @@ export function figures(p: Design, m: Machine) {
     moldSrc, washiOpts, bedFit,
     washiG: washiGore(moldSrc, washiOpts),
     legsFit: ringLegsFit(p),
-    heightLimit: heightLimitOf(p, bedFit, m.bedW, m.bedD),
+    heightLimit: heightLimitOf(p, m.bedW, m.bedD),
     fit: fitOf(p, m.route, m.matT),
     overSheet: templateOverflow(p, m.matT, washiOpts, m.route, m.t),
     pull: ribPullFit(moldSrc),
@@ -110,7 +110,7 @@ export function useFigures(p: Design, m: Machine) {
   // function the geometry reads, so the two cannot disagree.
   const legsFit = useMemo(() => ringLegsFit(p), [p]);
   const bedFit = useMemo(() => bedFitOf(p), [p]);
-  const heightLimit = useMemo(() => heightLimitOf(p, bedFit, bedW, bedD), [p, bedFit, bedW, bedD]);
+  const heightLimit = useMemo(() => heightLimitOf(p, bedW, bedD), [p, bedW, bedD]);
   const fit = useMemo(() => fitOf(p, route, matT), [route, p, matT]);
   // Parts of the templates this route ships that are wider than A4's content column. The layout
   // clips them away rather than continuing them sideways, so without this nobody finds out until
