@@ -6,7 +6,7 @@ import { getNote, listNotes } from "./content.ts";
 import type { NoteSlug } from "./slugs.ts";
 import type { Lang } from "../i18n.ts";
 
-const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel print:static print:overflow-visible print:bg-[#fff]";
+const SHELL = "guide fixed inset-0 z-40 overflow-y-auto bg-panel [word-break:auto-phrase] print:static print:overflow-visible print:bg-[#fff]";
 const CLOSE = "fixed top-12 right-16 z-1 w-36 h-36 p-0 flex items-center justify-center "
   + "bg-panel border-none border-[currentColor] rounded-full cursor-pointer font-sans text-2xl leading-none text-faint "
   + "shadow-[0_0_0_1px_var(--color-edge)] hover:bg-card hover:text-text print:hidden";
