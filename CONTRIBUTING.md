@@ -41,6 +41,7 @@ There is no unit-test runner. Correctness is guaranteed by **"the build passes"*
 | `npm run check:paper` | Confirms the cardboard papercraft output and the washi template are full-scale (1:1), that no part is dropped, and that no `NaN` reaches the SVG or a bad offset the PDF. |
 | `npm run check:glyphs` | Confirms every character the PDFs print has an outline in `src/io/pdf-glyphs.ts`. The writer sets Latin in Helvetica and draws the rest from those outlines; a character with none is **dropped**, so a new Japanese label prints as a blank space and nothing else notices. Regenerate the table with `tools/pdffont` rather than editing it. |
 | `npm run check:style` | Confirms every font size is a member of the type scale, every corner radius a member of the corner scale, and every class in the DOM has a rule behind it. Needs `npm run build` first, since only Tailwind knows what it generated -- and it FAILS rather than skips without `dist`. |
+| `npm run check:bed` | Confirms the bed-overflow warning, the suggested body height and the print-plate preview agree on which parts fit the bed. |
 | `npm run check:i18n` | Confirms no UI wording lost its translation. The dictionary is keyed by the Japanese string itself, so **rewording a label does not make its translation stale -- it deletes it**, silently, and the app shows Japanese to an English visitor. Also catches entries left orphaned by the reword, and `{placeholder}` mismatches. |
 
 CI runs all of these on every push and pull request EXCEPT `check:hash`, which compares a

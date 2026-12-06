@@ -4,18 +4,16 @@ import {
   ribGeometry, komaGeometry, standGeometry, boardGeometry,
   standCollarTop, standSaddleH, standSlotSep, ringGeometry, ringLegs, wireRingGeometry, hoopTurn, washiSurface, seatTicks2D,
 } from "../geometry.ts";
-import { fitOnBed } from "../bed.ts";
-import { printParts, printedRibs, ribRange, type PartKey } from "../parts.ts";
+import { layoutPlates } from "../bed.ts";
+import { printParts, printedRibs, ribRange, footprint, PLATE_GROUP, type PartKey } from "../parts.ts";
 import { ribGeo } from "./figures/mold.ts";
 import { BUILD_ROUTES } from "../buildRoute.ts";
 import { higoGeometries } from "./higo.ts";
 import type { ViewportHandle, ViewportState } from "./viewport.ts";
 import type { Design, Route } from "../types.ts";
 
-/** One part on its way to a print plate. `bb` is filled in by packPlates, after it orients it. */
-type PrintPart = { geo: THREE.BufferGeometry; mat: THREE.Material; bb?: THREE.Box3 };
-/** A part that has been given a plate and a position on it. */
-type PlacedPart = PrintPart & { bb: THREE.Box3; plate: number; ox: number; oz: number };
+/** One part on its way to a print plate. */
+type PrintPart = { geo: THREE.BufferGeometry; mat: THREE.Material };
 /** Everything a builder needs beyond the design: which view, and the print route's settings. */
 type SceneOpts = {
   p: Design;
@@ -31,8 +29,6 @@ type SceneOpts = {
 // mount's CSS gradient: alpha survives UnrealBloomPass (three ≥ r170), so the CSS gradient came
 // through the bloom as a hard horizon seam. Same colour as the lit fog.
 const LIT_BG = new THREE.Color(0x070a11);
-
-const GAP = 8;   // spacing between parts on a print plate (mm)
 
 
 // Frame the camera so a cylinder of the given height/radius fills the view, and look at its centre.
@@ -84,6 +80,8 @@ const HIGO_MAT = new THREE.MeshStandardMaterial({ color: 0xc2a266, roughness: 0.
 // Silver wire. No metalness: the lit view has no environment for a metal to reflect, so it would go black.
 const LEG_MAT = new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.3, metalness: 0, emissive: 0x8a8884 });
 const PLATE_MAT = new THREE.MeshStandardMaterial({ color: 0x1e1e23, roughness: 0.9 });
+// A part that does not fit its bed: the alert's warn colour (--color-warn), so the two name one part.
+const OVER_MAT = new THREE.MeshStandardMaterial({ color: 0xc23c12, roughness: 0.7, metalness: 0 });
 
 /**
  * The two opening hoops, seated where they seat: `fukuroRange` is where the BODY ends — the opening —
@@ -267,67 +265,22 @@ function buildMold(s: ViewportState, p: Design, viewChanged: boolean, stand: boo
   frame(s, H * 1.16, R * 1.25, H * 0.5);
 }
 
-// Pack parts of one kind onto plates: equal cells sized by the largest part, centred on the bed,
-// spilling onto further plates when full. Returns the next free plate index.
-function packPlates(
-  items: PrintPart[], plateIdx: number, placed: PlacedPart[], bedW: number, bedD: number,
-): number {
-  if (!items.length) return plateIdx;
-  // Orient each part at the same best-fit angle the overflow warning uses (axis-aligned when that
-  // fits, else ≈45° on a square bed). rotateZ turns it within its own XY = the bed plane.
-  let mW = 0, mD = 0;
-  for (const pt of items) {
-    pt.geo.computeBoundingBox();
-    const b = pt.geo.boundingBox!;
-    const { angle } = fitOnBed([b.max.x - b.min.x, b.max.y - b.min.y], bedW, bedD);
-    if (angle) { pt.geo.rotateZ((angle * Math.PI) / 180); pt.geo.computeBoundingBox(); }
-    pt.bb = pt.geo.boundingBox!;
-    mW = Math.max(mW, pt.bb.max.x - pt.bb.min.x);
-    mD = Math.max(mD, pt.bb.max.y - pt.bb.min.y);
-  }
-  const cW = mW + GAP, cD = mD + GAP;
-  const cols = Math.max(1, Math.floor((bedW - GAP) / cW));
-  const rows = Math.max(1, Math.floor((bedD - GAP) / cD));
-  const per = cols * rows;
-  items.forEach((pt, i) => {
-    const bb = pt.bb!;
-    const w = bb.max.x - bb.min.x, d = bb.max.y - bb.min.y;
-    const onPlate = Math.min(per, items.length - Math.floor(i / per) * per);   // parts on this plate
-    const uc = Math.min(cols, onPlate), ur = Math.ceil(onPlate / cols);        // columns/rows actually used
-    const gridW = uc * cW - GAP, gridD = ur * cD - GAP;
-    const ox0 = Math.max(2, (bedW - gridW) / 2), oz0 = Math.max(2, (bedD - gridD) / 2);   // centre on the bed
-    placed.push({
-      ...pt, bb,
-      plate: plateIdx + Math.floor(i / per),
-      ox: ox0 + ((i % per) % cols) * cW + (mW - w) / 2,
-      oz: oz0 + Math.floor((i % per) / cols) * cD + (mD - d) / 2,
-    });
-  });
-  return plateIdx + Math.ceil(items.length / per);
-}
-
 // ---- print: every part laid flat on plates ----
 function buildPrint(s: ViewportState, p: Design, { printRibs, bedW, bedD }: Pick<SceneOpts, "printRibs" | "bedW" | "bedD">): void {
-  // Material and plate group per part. Each group is packed separately, matching how the STLs are
-  // exported; the base plate's length follows the body height, so it gets its own plate, keeping the
-  // post placement fixed. The two rings share one. Keyed by `PartKey`, so a new part does not
-  // compile until it has a place here.
-  const look: Record<PartKey, { mat: THREE.Material; group: string }> = {
-    rib: { mat: s.ribMat, group: "rib" },
-    koma: { mat: s.komaMat, group: "koma" },
-    stand: { mat: s.standMat, group: "stand" },
-    board: { mat: s.standMat, group: "board" },
-    ringBot: { mat: s.komaMat, group: "ring" },
-    ringTop: { mat: s.komaMat, group: "ring" },
+  // Material per part; the plate groups are `PLATE_GROUP`'s. Keyed by `PartKey`, so a new part does
+  // not compile until it has a place here.
+  const look: Record<PartKey, THREE.Material> = {
+    rib: s.ribMat, koma: s.komaMat, stand: s.standMat, board: s.standMat, ringBot: s.komaMat, ringTop: s.komaMat,
   };
   const groups = new Map<string, PrintPart[]>();   // insertion order = kit order
   for (const x of printParts(p, ribRange(printedRibs(p, printRibs)))) {
-    const { mat, group } = look[x.key];
-    groups.set(group, [...(groups.get(group) ?? []), { geo: x.geo, mat }]);
+    const group = PLATE_GROUP[x.key];
+    groups.set(group, [...(groups.get(group) ?? []), { geo: x.geo, mat: look[x.key] }]);
   }
-  const placed: PlacedPart[] = [];
-  let plates = 0;
-  for (const g of groups.values()) plates = packPlates(g, plates, placed, bedW, bedD);
+  // Placed by the same fit test the overflow warning uses (axis-aligned when that fits, else ≈45° on
+  // a square bed).
+  const { placements, plates } = layoutPlates([...groups.values()].map((g) => g.map((x) => footprint(x.geo))), bedW, bedD);
+  const placed = [...groups.values()].flatMap((g, i) => g.map((x, j) => ({ ...x, ...placements[i][j] })));
 
   const pCols = Math.ceil(Math.sqrt(plates));
   const pRows = Math.ceil(plates / pCols);
@@ -344,11 +297,15 @@ function buildPrint(s: ViewportState, p: Design, { printRibs, bedW, bedD }: Pick
   }
   for (const pt of placed) {
     const [px, pz] = platePos(pt.plate);
-    const m = new THREE.Mesh(pt.geo, pt.mat);
+    // rotateZ turns the part within its own XY = the bed plane.
+    if (pt.angle) pt.geo.rotateZ((pt.angle * Math.PI) / 180);
+    pt.geo.computeBoundingBox();
+    const m = new THREE.Mesh(pt.geo, pt.fits ? pt.mat : OVER_MAT);
     m.rotation.x = -Math.PI / 2;
-    // With rotation.x = -90°, local z → world y. Lift so the bottom z edge rests on the plate (the
-    // posts are centred on z, so a fixed 0.6 would sink half the thickness in).
-    m.position.set(px + pt.ox - pt.bb.min.x, 0.6 - pt.bb.min.z, pz + pt.oz + pt.bb.max.y);
+    // With rotation.x = -90°, local (x, y, z) → world (x, z, -y): bed y counts up from the plate's far
+    // edge. Lift so the bottom z edge rests on the plate (the posts are centred on z, so a fixed 0.6
+    // would sink half the thickness in).
+    m.position.set(px + pt.dx, 0.6 - pt.geo.boundingBox!.min.z, pz + bedD - pt.dy);
     s.group.add(m);
   }
 

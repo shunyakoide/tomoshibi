@@ -139,7 +139,7 @@ export default function TomoshibiStudio() {
   // ---- Derived figures ----
   // Everything the design implies, in one memoized pass (src/studio/derived.ts). Called HERE rather than in
   // the sections that read it: the inspector unmounts in lit view, and `heightLimit` alone would
-  // then re-walk up to 1,941 heights on every round trip.
+  // then rebuild its outlines on every round trip.
   const fig = useFigures(p, { bedW, bedD, matT, route, washiSide, washiEnd, t });
   // Only what this file itself renders. The rest of `fig` reaches `buildAlerts` as `fig`, so
   // destructuring it here just made a second, silently drifting list of the same fields.

@@ -123,7 +123,7 @@ both templates, which is what makes what you see what you print.
 
 Geometry changes must stay **watertight**. See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev setup
 and the verification gates (`lint` / `typecheck` / `check:manifold` / `check:hash` / `check:persist` /
-`check:paper` / `check:glyphs` / `check:i18n` / `check:style`). CI runs all of them on every push and
+`check:paper` / `check:glyphs` / `check:i18n` / `check:style` / `check:bed`). CI runs all of them on every push and
 pull request except `check:hash`, which needs a before and an after and so is run locally around a
 change meant to leave the STL identical. The reasoning behind each shape — the part roles, the
 print-fit invariants, why a dimension is the dimension it is — lives in the module header comments

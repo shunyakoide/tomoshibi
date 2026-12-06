@@ -7,6 +7,7 @@
 // must not depend on `studio/`. Pure: three.js geometry, no React, no DOM.
 import type * as THREE from "three";
 import { ribGeometry, komaGeometry, standGeometry, boardGeometry, ringGeometry } from "./geometry.ts";
+import { hull, type Pt } from "./bed.ts";
 import type { Design } from "./types.ts";
 
 export type PartKey = "rib" | "koma" | "stand" | "board" | "ringBot" | "ringTop";
@@ -40,3 +41,20 @@ export function printParts(p: Design, ribs: readonly number[]): PrintPart[] {
 
 /** 0, 1, … n-1 — the rib indices of a kit that prints `n`. */
 export const ribRange = (n: number): number[] => Array.from({ length: n }, (_, k) => k);
+
+/**
+ * Which print plates a part shares: one group per kind, packed separately. The base plate's length
+ * follows the body height, so it gets its own plate, keeping the post placement fixed; the two
+ * rings share one.
+ */
+export const PLATE_GROUP: Record<PartKey, string> = {
+  rib: "rib", koma: "koma", stand: "stand", board: "board", ringBot: "ring", ringTop: "ring",
+};
+
+/** A part's footprint in its own XY plane — the bed plane it prints on — as the convex hull `fitOnBed` turns. */
+export function footprint(geo: THREE.BufferGeometry): Pt[] {
+  const a = geo.getAttribute("position");
+  const pts: Pt[] = [];
+  for (let i = 0; i < a.count; i++) pts.push([a.getX(i), a.getY(i)]);
+  return hull(pts);
+}
