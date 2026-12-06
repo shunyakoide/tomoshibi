@@ -12,14 +12,14 @@ import type { T } from "../i18n.ts";
    property it set, so a note inside a step never looked like a note. Utilities have no such
    accidents, which also means the accident has to be written out on purpose. It lives HERE, with
    the option body derived from it, so the step's paragraphs and the way's cannot drift apart. */
-export const STEP_P = "m-0 text-md leading-3xl text-text";
-const OPT_P = `${STEP_P} col-span-full max-w-[60ch] mb-2`;
+export const STEP_P = "m-0 text-lg leading-3xl text-text";
+const OPT_P = `${STEP_P} col-span-full max-w-[60ch] ja:max-w-measure-ja mb-2`;
 const OPT_NOTE = `${OPT_P} mt-10`;
 const WAY_LI = "grid grid-cols-[minmax(0,300px)_minmax(0,1fr)] gap-x-20 gap-y-6 "
   + "items-start max-narrow:grid-cols-[minmax(0,1fr)] max-narrow:gap-12 "
   + "print:[break-inside:avoid] print:shadow-none "
   + "print:grid-cols-[minmax(0,38%)_minmax(0,1fr)]";
-const WAY_TITLE = "col-span-full m-0 text-md font-bold text-head";
+const WAY_TITLE = "col-span-full m-0 text-lg font-bold text-head";
 const DETAIL_OL = "m-0 p-0 list-none [counter-reset:gd] flex flex-col gap-10";
 const DETAIL_LI = "grid grid-cols-[minmax(0,150px)_minmax(0,1fr)] gap-12 "
   + "items-start [counter-increment:gd] max-narrow:grid-cols-[minmax(0,1fr)] "
@@ -28,10 +28,10 @@ const DETAIL_LI = "grid grid-cols-[minmax(0,150px)_minmax(0,1fr)] gap-12 "
 /* The sub-step number. A CSS counter rather than an index, so a slot that is filled in later
    renumbers by itself. */
 const DETAIL_NUM = "before:content-[counter(gd)] before:inline-block "
-  + "before:mr-6 before:font-mono before:text-sm before:font-bold "
+  + "before:mr-6 before:font-mono before:text-base before:font-bold "
   + "before:text-fine";
-const DETAIL_TITLE = "inline m-0 text-base font-bold text-head";
-const DETAIL_BODY = "m-0 text-base leading-3xl text-text";
+const DETAIL_TITLE = "inline m-0 text-md font-bold text-head";
+const DETAIL_BODY = "m-0 text-md leading-3xl text-text";
 
 export default function WayItem({ o, stl, figs, t }: {
   o: Way; stl: boolean; figs: Record<string, string | null>; t: T;
