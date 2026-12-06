@@ -13,8 +13,8 @@ export const FS = {
   xs: 10,       // section labels, notes, the small print under a title
   sm: 11,       // mono readouts, units, hints
   base: 12,     // the default: control labels, segmented options, checkbox rows
-  md: 13,       // emphasis inside a card, guide body copy
-  lg: 14,       // a card's lead, alert glyphs
+  md: 13,       // emphasis inside a card, a guide step's sub-steps
+  lg: 14,       // a card's lead, alert glyphs, guide and notes body copy
   xl: 16,       // icon glyphs (☰, ±, arrows), the guide's step headings
   "2xl": 20,    // the overlay close X
   "3xl": 25,    // the guide's title

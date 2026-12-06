@@ -28,6 +28,9 @@
    "container") produced utilities nothing renders. check:style fails if one of these is ever used. */
 @source not inline("collapse container contents filter grow invisible outline resize ring shrink table transform transition visible");
 
+/* `<html lang>` follows the UI language, so `ja:` styles Japanese text only. */
+@custom-variant ja (&:lang(ja));
+
 
 @theme {
   --spacing: 1px;                 /* see above: the number IS the pixels */
@@ -101,6 +104,9 @@
   --text-xl: 16px;
   --text-2xl: 20px;
   --text-3xl: 25px;
+
+  /* Japanese body copy: about 45 full-width characters a line. In `em`, so it follows the font size. */
+  --container-measure-ja: 45em;
 
   --radius-*: initial;            /* drop Tailwind's rem radii; `RADII` in ui/theme.ts owns them */
   --radius-xs: 4px;
